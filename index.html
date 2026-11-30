@@ -83,7 +83,7 @@ footer{text-align:center;color:var(--muted);font-size:8px;margin:14px 0 4px;lett
 </header>
 <section class="screen active" id="home">
 <div class="card"><h2>Benvenuto</h2><div class="goal">Oggi: <b>1 sessione vocale</b>, <b>1 esercizio di pronuncia</b> e <b>10 parole nuove</b>.<br>Giorni di fila: <b id="streak">0 giorni</b><br>Percorso: <b id="path">A2 → B1</b></div>
-<div class="controls"><button onclick="go('tutor')">Inizia sessione</button><button class="ghost" onclick="go('lessons')">Lezioni</button><button class="ghost" id="installBtn">📲 Installa</button></div></div>
+<div class="controls"><button onclick="go('tutor')">Inizia sessione</button><button class="ghost" onclick="runDiagnostics()">Diagnostica</button><button class="ghost" onclick="go('lessons')">Lezioni</button><button class="ghost" id="installBtn">📲 Installa</button></div></div>
 <div class="card"><h2>Il tuo piano di oggi</h2><div class="goal">1. <b>Lezione:</b> past simple.<br>2. <b>Pronuncia:</b> /θ/ e word stress.<br>3. <b>Conversazione:</b> stazione ferroviaria.<br>4. <b>Vocabolario:</b> 10 parole nuove.<br>5. <b>Ripasso:</b> parole di ieri.</div><div class="controls"><button onclick="go('lessons')">Lezione</button><button class="ghost" onclick="go('pronunciation')">Pronuncia</button><button class="ghost" onclick="quickLocation('train station')">Stazione</button></div></div>
 <div class="card"><h2>Come procedere</h2><div class="goal">1. <b>Ascolta</b> la lezione.<br>2. <b>Ripeti</b> la pronuncia.<br>3. <b>Parla</b> con il tutor.<br>4. <b>Correggi</b> gli errori.<br>5. <b>Salva</b> le parole nuove.<br>6. <b>Ripassa</b> dopo 24 ore.</div><div class="controls"><button onclick="go('lessons')">Inizia dalla lezione</button><button class="ghost" onclick="go('pronunciation')">Pronuncia</button><button class="ghost" onclick="go('tutor')">Parla</button></div></div>
 <div class="card"><h2>Situazioni pratiche</h2><div class="controls"><button class="ghost" onclick="quickLocation('airport check-in')">🛫 Aeroporto</button><button class="ghost" onclick="quickLocation('train station')">🚉 Stazione</button><button class="ghost" onclick="quickLocation('hotel reception')">🏨 Hotel</button><button class="ghost" onclick="quickLocation('restaurant')">🍽️ Ristorante</button><button class="ghost" onclick="quickLocation('asking directions')">🧭 Indicazioni</button><button class="ghost" onclick="quickLocation('taxi')">🚕 Taxi</button></div></div>
@@ -91,9 +91,9 @@ footer{text-align:center;color:var(--muted);font-size:8px;margin:14px 0 4px;lett
 <section class="screen" id="tutor">
 <div class="grid2">
 <div class="card">
-<div class="tutor"><div class="orb"><span>🧠</span></div><div><b>NEURA Tutor</b><div class="status" id="status">Premi il microfono e parla in inglese.</div></div></div>
-<div class="chat" id="chat"></div>
-<div class="controls"><button class="mic" id="mic">🎙️</button><input type="text" id="text" placeholder="Scrivi in inglese…"><button id="send">Invia</button><button class="ghost" id="repeat">Ripeti</button></div>
+<div class="tutor"><div class="orb"><span>🧠</span></div><div><b>NEURA Tutor</b><div class="status" id="status" role="status" aria-live="polite">Premi il microfono e parla in inglese.</div></div></div>
+<div class="chat" id="chat" aria-live="polite" aria-label="Conversazione con NEURA"></div>
+<div class="controls"><button class="mic" id="mic">🎙️</button><input type="text" id="text" placeholder="Scrivi in inglese…" aria-label="Scrivi una frase in inglese"><button id="send" aria-label="Invia frase">Invia</button><button class="ghost" id="repeat">Ripeti</button></div>
 </div>
 <aside>
 <div class="card"><h2>Analisi della frase</h2>
@@ -130,7 +130,7 @@ footer{text-align:center;color:var(--muted);font-size:8px;margin:14px 0 4px;lett
 <label>Chiave OpenRouter (modalità diretta)</label><input type="password" id="apikey" placeholder="sk-or-v1-..."><p class="goal">Serve quando l’app è installata sul telefono e non c’è un server collegato. La chiave resta salvata solo su questo dispositivo.</p>
 <label>Voce del tutor</label><select id="voice"><option value="en-GB">Britannico</option><option value="en-US">Americano</option></select>
 <label>Lingua delle spiegazioni</label><select id="lang"><option value="it" selected>Italiano naturale</option><option value="en">Inglese</option></select>
-<div class="controls"><button id="save">Salva preferenze</button><button class="ghost" id="reminder">Promemoria</button><button class="ghost" id="export">Esporta</button><button class="ghost" id="reset">Azzera</button></div>
+<div class="controls"><button id="save">Salva preferenze</button><button class="ghost" id="reminder">Promemoria</button><div class="goal" style="margin-top:8px"><b>Diagnostica</b><br><div id="diagArea">Esegui un controllo di rete, microfono e funzionalità vocali.</div></div><button class="ghost" onclick="exportCsv()">Esporta CSV</button><button class="ghost" id="export">Esporta</button><button class="ghost" id="reset">Azzera</button></div>
 </div>
 </section>
 <footer>NEURA v2.3 • GRATUITA • OFFLINE READY</footer>
@@ -143,8 +143,17 @@ footer{text-align:center;color:var(--muted);font-size:8px;margin:14px 0 4px;lett
 <button data-screen="progress"><div>📊</div>Progressi</button>
 <button data-screen="settings"><div>⚙️</div>Set</button>
 </nav>
+<div id="onboarding" style="position:fixed;inset:0;z-index:50;background:rgba(2,4,10,.92);display:flex;align-items:center;justify-content:center;padding:16px"><div class="card" style="max-width:420px"><h2>Benvenuta in NEURA</h2><div class="goal">1. Scegli una situazione pratica.<br>2. Parla o scrivi in inglese.<br>3. Leggi correzione e punteggi.<br>4. Salva le parole nuove.<br>5. Ripassa con la ripetizione dilazionata.</div><div class="controls"><button onclick="closeOnboarding()">Iniziamo</button></div><p style="color:var(--muted);font-size:10px;margin:8px 0 0">La chiave OpenRouter, se usi la modalità diretta, non viene salvata nel browser.</p></div></div>
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+function closeOnboarding(){const o=document.getElementById('onboarding');if(o)o.remove();localStorage.setItem('neura-onboarded','1')}
+if(localStorage.getItem('neura-onboarded')){const o=document.getElementById('onboarding');if(o)o.remove()}
+async function runDiagnostics(){const area=document.getElementById('diagArea');area.innerHTML='Controllo in corso…';const lines=[];lines.push('Service Worker: '+(('serviceWorker' in navigator)?'disponibile':'non disponibile'));lines.push('Sintesi vocale: '+(('speechSynthesis' in window)?'disponibile':'non disponibile'));lines.push('Riconoscimento vocale: '+((window.SpeechRecognition||window.webkitSpeechRecognition)?'disponibile':'non disponibile'));try{const r=await fetch(backendEl.value.trim()||'/api/health');const d=await r.json();lines.push('Server: '+(d.ok?'connesso':'non disponibile'));lines.push('AI server: '+(d.aiConfigured?'configurata':'non configurata'))}catch{lines.push('Server: non raggiungibile')}try{if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){await navigator.mediaDevices.getUserMedia({audio:true});lines.push('Microfono: autorizzato')}else lines.push('Microfono: API non disponibile')}catch{lines.push('Microfono: permesso negato o non disponibile')}area.innerHTML=lines.map(x=>'• '+x).join('<br>')}
+function exportCsv(){if(!words.length){alert('Non ci sono parole da esportare.');return}const rows=[['english','italian','srs_level','next_review']].concat(words.map(w=>[w.en,w.it,w.box,new Date(w.nextDue).toISOString()]));const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='neura-vocabulary.csv';a.click()}
+const PHONETICS={think:['/θɪŋk/','La lingua tra i denti per il suono TH.'],three:['/θriː/','Inizia con il suono TH, non con “s”.'],through:['/θruː/','TH + “oo” lunga.'],travel:['/ˈtræv.əl/','Accento sulla prima sillaba.'],restaurant:['/ˈres.trə.rɒnt/','Non pronunciare la “u” finale.'],comfortable:['/ˈkʌmf.tə.bəl/','Si pronuncia spesso “KUMF-tuh-bul”.'],arrive:['/əˈraɪv/','Accento sulla seconda sillaba.']};
+const PHONEME_TARGETS={think:['θ','ŋ'],three:['θ','r'],through:['θ','r'],travel:['t','r','æ','v'],restaurant:['r','ə','ɒ'],comfortable:['ʌ','f','t','ə'],arrive:['ə','r','aɪ','v']};
+function phoneticHint(word){const p=PHONETICS[word.toLowerCase()];return p?p[0]+' — '+p[1]:'Ascolta la parola, ripetila lentamente e confronta le sillabe.'}
+function localPhonemes(targets,transcript){const t=transcript.toLowerCase();return targets.flatMap(w=>(PHONEME_TARGETS[w]||[]).map(p=>({phoneme:p,words:[w],score:t.includes(w)?75:40,tip:p==='θ'?'Metti la lingua leggermente tra i denti per il suono TH.':'Ascolta la parola e ripetila lentamente, sillaba per sillaba.'}))).slice(0,6)}
 function go(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tabbar button').forEach(x=>x.classList.toggle('active',x.dataset.screen===id))}
 document.querySelectorAll('.tabbar button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.screen)));
 const chat=document.getElementById('chat'),mic=document.getElementById('mic'),statusEl=document.getElementById('status'),textEl=document.getElementById('text'),backendEl=document.getElementById('backend'),voiceEl=document.getElementById('voice'),langEl=document.getElementById('lang'),keyEl=document.getElementById('apikey');
@@ -154,7 +163,7 @@ let scenario='free talk',level='A2',listening=false,recognition=null,lastReply='
 const openers={'free talk':"Hi! I’m your English tutor. What would you like to talk about today?",'airport check-in':"Good morning, welcome to check-in. How can I help you?",'airport security':"Good morning. This is security control. How can I help you?",'train station':"Good morning! Welcome to Central Station. I’m a traveler and I need help with my journey.",'hotel reception':"Good evening, welcome to the Grand Aurora Hotel. How can I help you?",'restaurant':"Good evening! Welcome to Aurora Restaurant. How can I help you?",'pharmacy':"Hello, welcome to the pharmacy. How can I help you?",'shopping':"Hello, welcome to the store. How can I help you?",'asking directions':"Hello. Do you need help finding somewhere?",'taxi':"Good afternoon, this is City Taxi. How can I help you?",'job interview':"Let’s practice a job interview. Tell me about your experience.",'business meeting':"Let’s simulate a business meeting. Please present your project.",'IELTS speaking':"IELTS Speaking Part 1. Please introduce yourself."};
 const operatorHelpers={'train station':["Good morning. Where would you like to go?","A single or return ticket?","The next train leaves at 14:15 from platform 4.","A return ticket costs 45 euros.","The direct train takes about two hours.","The last train tonight leaves at 22:30."]};
 const staffReplies={'airport check-in':["May I see your passport and booking confirmation, please?","Would you like a window or an aisle seat?","Do you have any bags to check in?","Your boarding gate is B12."],'airport security':["Please place your bag in the tray.","Do you have any liquids over 100 ml?","Please place your laptop in a separate tray."],'hotel reception':["Do you have a reservation?","Your room is on the third floor.","Breakfast is served from 7:00 to 10:00."],'restaurant':["Would you like to see the menu?","Would you like a starter or main course?","Our special today is grilled salmon."],'pharmacy':["What symptoms do you have?","Do you have a prescription?","Take one tablet twice a day."],'shopping':["What are you looking for?","What size would you like?","Would you like to try it on?"],'asking directions':["Where would you like to go?","Go straight and turn left.","The station is five minutes away."],'taxi':["Where would you like to go?","It will take twenty minutes.","The fare is twenty-five euros."],'job interview':["Tell me about your experience.","Why do you want this role?"],'business meeting':["Please present your project.","What is the main challenge?"],'IELTS speaking':["Please introduce yourself.","Describe where you live."],'free talk':["Can you tell me more?","Why is that important?"]};
-function add(cls,t){const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+function add(cls,t){const d=document.createElement('div');d.className='msg '+cls;if(cls==='feedback')d.innerHTML=t;else d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
 function speak(t){lastReply=t;if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(t);u.lang=voiceEl.value;u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}}
 function getStats(){return JSON.parse(localStorage.getItem('neura-stats')||'{}')}
 function bump(k,v=1){const s=getStats();s[k]=(s[k]||0)+v;localStorage.setItem('neura-stats',JSON.stringify(s));renderStats();renderBadges()}
@@ -167,38 +176,29 @@ function localAnalysis(t){const w=t.trim().split(/\s+/).filter(Boolean).length;c
 const MODEL_ID='openai/gpt-4o-mini';
 let offlineIdx=0,warned=false;
 function buildSystem(f){
-  const role=scenario==='train station'
-    ?'The USER is the ticket-office operator. You are the traveler/customer: ask about tickets, platforms, times, delays and routes. Never answer as the operator.'
-    :'a warm English tutor for Italian speakers.';
-  const it=langEl.value==='it';
-  return ['You are NEURA, '+role,
-    'Student CEFR level: '+level+'. Scenario: '+scenario+'.',
-    f.lesson?'Current lesson focus: '+f.lesson+'.':'',
-    f.errors.length?'Frequent student errors to address when relevant: '+f.errors.join('; ')+'.':'',
-    f.vocabulary.length?'Recently saved vocabulary (use naturally, max two): '+f.vocabulary.join(', ')+'.':'',
-    'Read the latest message in the context of the whole conversation and answer exactly what the student said. Never ignore it.',
-    'Speak simple natural English suited to the level. If the student writes Italian, encourage English and give a starter sentence.',
-    it?'Explain corrections in natural idiomatic Italian, like a friendly Italian English teacher. Never translate literally.':'Explain corrections in simple English.',
-    'If the sentence has a mistake: 1) give the corrected sentence, 2) explain briefly, 3) continue the roleplay. If it is correct, praise briefly and continue.',
-    'Always end with ONE short relevant question. Maximum 90 words.'].filter(Boolean).join('\n');
+const role=scenario==='train station'?'The USER is the ticket-office operator. You are the traveler/customer: ask about tickets, platforms, times, delays and routes. Never answer as the operator.':'a warm English tutor for Italian speakers.';
+const it=langEl.value==='it';
+return ['You are NEURA, '+role,'Student CEFR level: '+level+'. Scenario: '+scenario+'.',f.lesson?'Current lesson focus: '+f.lesson+'.':'',f.errors.length?'Frequent student errors to address when relevant: '+f.errors.join('; ')+'.':'',f.vocabulary.length?'Recently saved vocabulary (use naturally, max two): '+f.vocabulary.join(', ')+'.':'','Read the latest message in the context of the whole conversation and answer exactly what the student said. Never ignore it.','Speak simple natural English suited to the level. If the student writes Italian, encourage English and give a starter sentence.',it?'Explain corrections in natural idiomatic Italian, like a friendly Italian English teacher. Never translate literally.':'Explain corrections in simple English.','Assess only the student latest message. Give realistic integer scores from 0 to 100 for grammar, vocabulary and fluency; do not invent pronunciation scores.','If the sentence has a mistake: provide corrected, concise explanation and 1-3 specific error labels. If correct, corrected equals the original and errors is empty.','Always end reply with ONE short relevant question. Maximum 90 words.','Respond ONLY with valid minified JSON using exactly this schema:','{"reply":"string","corrected":"string","grammar":0,"vocabulary":0,"fluency":0,"errors":[{"label":"string","explanation":"string"}]}'].filter(Boolean).join('\n');
 }
 async function askServer(payload){
-  const r=await fetch(backendEl.value.trim()||'/api/tutor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-  const raw=await r.text();let d=null;try{d=JSON.parse(raw)}catch(_){}
-  if(!d||!r.ok||!d.reply){const e=new Error(d&&d.error?d.error:'Server AI non raggiungibile.');e.code=d&&d.code||'SERVER_UNREACHABLE';throw e}
-  return d.reply;
+const r=await fetch(backendEl.value.trim()||'/api/tutor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+const raw=await r.text();let d=null;try{d=JSON.parse(raw)}catch(_){}
+if(!d||!r.ok||!d.reply){const e=new Error(d&&d.error?d.error:'Server AI non raggiungibile.');e.code=d&&d.code||'SERVER_UNREACHABLE';throw e}
+return d;
 }
 async function askDirect(userText,f){
-  const key=keyEl.value.trim();
-  if(!key){const e=new Error('NO_KEY');e.code='NO_KEY';throw e}
-  const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json','X-Title':'NEURA English Tutor'},body:JSON.stringify({model:MODEL_ID,temperature:.7,max_tokens:340,messages:[{role:'system',content:buildSystem(f)},...history.slice(-14),{role:'user',content:userText}]})});
-  const d=await r.json().catch(()=>null);
-  if(r.status===401)throw new Error('La chiave OpenRouter non è valida.');
-  if(r.status===429)throw new Error('Limite di richieste OpenRouter raggiunto. Riprova tra poco.');
-  const out=d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
-  if(!r.ok||!out)throw new Error('OpenRouter non ha restituito una risposta.');
-  return out.trim();
+const key=keyEl.value.trim();if(!key){const e=new Error('NO_KEY');e.code='NO_KEY';throw e}
+const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json','X-Title':'NEURA English Tutor'},body:JSON.stringify({model:MODEL_ID,temperature:.7,max_tokens:700,response_format:{type:'json_object'},messages:[{role:'system',content:buildSystem(f)},...history.slice(-14),{role:'user',content:userText}]})});
+const d=await r.json().catch(()=>null);
+if(r.status===401)throw new Error('La chiave OpenRouter non è valida.');
+if(r.status===429)throw new Error('Limite di richieste OpenRouter raggiunto. Riprova tra poco.');
+const text=d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
+if(!r.ok||!text)throw new Error('OpenRouter non ha restituito una risposta.');
+let parsed;try{parsed=JSON.parse(text)}catch(_){return{reply:text.trim(),corrected:'',grammar:null,vocabulary:null,fluency:null,errors:[]}}
+if(!parsed||typeof parsed.reply!=='string')throw new Error('Risposta AI non valida.');
+return{reply:String(parsed.reply).trim(),corrected:String(parsed.corrected||''),grammar:num(parsed.grammar),vocabulary:num(parsed.vocabulary),fluency:num(parsed.fluency),errors:Array.isArray(parsed.errors)?parsed.errors.slice(0,3):[]};
 }
+function num(v){const n=Number(v);return Number.isFinite(n)?Math.max(0,Math.min(100,Math.round(n))):null}
 function offlineReply(userText,a){
   const it=langEl.value==='it';
   const pool=scenario==='train station'?operatorHelpers['train station']:(staffReplies[scenario]||staffReplies['free talk']);
@@ -206,32 +206,31 @@ function offlineReply(userText,a){
   const fix=a.correction?(it?a.correction+' ':a.correction+' '):'';
   return fix+line;
 }
+let busy=false;
 async function reply(userText){
-  add('user',userText);
-  const a=localAnalysis(userText);bump('words',a.words);
-  if(a.correction)add('feedback','⚡ '+a.correction);
-  statusEl.innerHTML='<b>NEURA sta analizzando la tua frase…</b>';
-  const f=getFocus();let answer='',mode='';
-  const payload={message:userText,scenario,level,history,explanationLanguage:langEl.value,focus:f};
-  try{answer=await askServer(payload);mode='AI CONNESSA'}
-  catch(e1){
-    try{answer=await askDirect(userText,f);mode='AI CONNESSA (DIRETTA)'}
-    catch(e2){
-      answer=offlineReply(userText,a);mode='MODALITÀ OFFLINE';
-      if(!warned||e2.code!=='NO_KEY'){
-        warned=true;
-        const msg=e2.code==='NO_KEY'
-          ?'Il server AI non risponde. Apri Preferenze e inserisci la tua chiave OpenRouter, oppure avvia il server con “npm start”. Intanto proseguo in modalità offline.'
-          :(e2.message||'AI non disponibile.')+' Proseguo in modalità offline.';
-        add('system','⚠️ '+msg);
-      }
-    }
-  }
-  document.getElementById('engine').textContent=mode;
-  add('ai',answer);speak(answer);
-  history.push({role:'user',content:userText},{role:'assistant',content:answer});
-  bump('sessions');bump('minutes',5);
-  statusEl.innerHTML='<b>Pronta per la frase successiva.</b>';
+if(busy)return;busy=true;document.getElementById('send').disabled=true;
+add('user',userText);
+const a=localAnalysis(userText);bump('words',a.words);
+statusEl.innerHTML='<b>NEURA sta analizzando la tua frase…</b>';
+const f=getFocus();let answer='',mode='',feedback=null;
+const payload={message:userText,scenario,level,history,explanationLanguage:langEl.value,focus:f};
+try{const d=await askServer(payload);answer=d.reply;feedback=d;mode='AI CONNESSA'}
+catch(e1){try{const d=await askDirect(userText,f);answer=d.reply;feedback=d;mode='AI CONNESSA (DIRETTA)'}catch(e2){answer=offlineReply(userText,a);mode='MODALITÀ OFFLINE';if(!warned||e2.code!=='NO_KEY'){warned=true;const msg=e2.code==='NO_KEY'?'Il server AI non risponde. Inserisci una chiave OpenRouter in Preferenze per questa sessione, oppure avvia il server con “npm start”. Intanto proseguo in modalità offline.':(e2.message||'AI non disponibile.')+' Proseguo in modalità offline.';add('system','⚠️ '+msg)}}}
+if(feedback){
+const g=feedback.grammar??a.gram,v=feedback.vocabulary??a.pron,fl=feedback.fluency??a.flu;
+document.getElementById('gram').textContent=g;document.getElementById('gramBar').style.width=g+'%';
+document.getElementById('pron').textContent=v;document.getElementById('pronBar').style.width=v+'%';
+document.getElementById('flu').textContent=fl;document.getElementById('fluBar').style.width=fl+'%';
+const errs=(feedback.errors||[]).filter(e=>e&&e.label);
+if(errs.length){errs.forEach(e=>trackError(e.label));add('feedback','⚡ <b>'+escapeHtml(feedback.corrected||userText)+'</b><br>'+errs.map(e=>escapeHtml(e.label)+': '+escapeHtml(e.explanation||'')).join('<br>'))}
+else if(feedback.corrected&&feedback.corrected!==userText){add('feedback','⚡ <b>'+escapeHtml(feedback.corrected)+'</b>')}
+}else if(a.correction){add('feedback','⚡ '+a.correction)}
+document.getElementById('engine').textContent=mode;
+add('ai',answer);speak(answer);
+history.push({role:'user',content:userText},{role:'assistant',content:answer});
+bump('sessions');bump('minutes',5);
+statusEl.innerHTML='<b>Pronta per la frase successiva.</b>';
+busy=false;document.getElementById('send').disabled=false;
 }
 function startListening(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){statusEl.innerHTML='<b>Questo browser non supporta il riconoscimento vocale. Prova con Chrome o Edge.</b>';return}recognition=new SR();recognition.lang='en-US';recognition.interimResults=true;recognition.continuous=false;recognition.onstart=()=>{listening=true;document.body.classList.add('listening');statusEl.innerHTML='<b>In ascolto…</b>'};recognition.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;textEl.value=t};recognition.onerror=e=>{statusEl.innerHTML='<b>Errore:</b> '+e.error;listening=false;document.body.classList.remove('listening')};recognition.onend=()=>{listening=false;document.body.classList.remove('listening');const t=textEl.value.trim();if(t){textEl.value='';reply(t)}else statusEl.innerHTML='<b>Non ho sentito nulla. Riprova.</b>'};recognition.start()}
 mic.addEventListener('click',()=>{if(listening&&recognition){recognition.stop();return}startListening()});
@@ -249,29 +248,80 @@ function openLesson(id){const l=lessons.find(x=>x.id===id);document.getElementBy
 function startLessonQuiz(id){const l=lessons.find(x=>x.id===id);const q=document.getElementById('lessonQuiz');q.innerHTML=l.quiz.map((x,i)=>`<div class="opt" data-i="${i}" data-ok="${x[4]}">${x[0]}<br><small>${x[1]} • ${x[2]} • ${x[3]}</small></div>`).join('');q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{const i=+o.dataset.i;if(+o.dataset.ok===i){o.classList.add('right');add('score','✅ Corretto!')}else o.classList.add('wrong')}))}
 function practiceLesson(id){const l=lessons.find(x=>x.id===id);lessonFocus=l.title+' — '+l.text;go('tutor');history=[];const p='Let’s practice: '+l.title+'. I will give you one example, then you make your own sentence. Ready?';add('ai',p);speak(p);history.push({role:'assistant',content:p})}
 renderLessons();
-let words=JSON.parse(localStorage.getItem('neura-vocab')||'[]');
+let words=JSON.parse(localStorage.getItem('neura-vocab')||'[]').map(normalizeWord);
+const SRS_INTERVALS=[1,3,7,14,30];
+function normalizeWord(w){if(typeof w==='string')return{en:w,it:'',box:0,nextDue:Date.now()};return{en:String(w.en||''),it:String(w.it||''),box:Number(w.box||0),nextDue:Number(w.nextDue||Date.now())}}
 function escapeHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderVocab(){document.getElementById('vocab').innerHTML=words.length?words.map(w=>`<div class="word"><b>${escapeHtml(w.en)}</b><span>${escapeHtml(w.it)}</span></div>`).join(''):'<div class="word"><b>commute</b><span>andare al lavoro</span></div>'}
-function addWord(){const en=prompt('Parola o espressione inglese:');if(!en)return;const it=prompt('Traduzione italiana:');if(!it)return;words.push({en:en.trim(),it:it.trim()});localStorage.setItem('neura-vocab',JSON.stringify(words));renderVocab();bump('words')}
-function reviewWords(){if(!words.length){document.getElementById('reviewArea').textContent='Non hai ancora parole salvate. Aggiungine una per iniziare il ripasso.';return}const w=words[Math.floor(Math.random()*words.length)];document.getElementById('reviewArea').innerHTML='<b>'+w.en+'</b><br>'+w.it+'<br><button onclick=\'markKnown()\'>La conosco</button> <button class=\'ghost\' onclick=\'reviewWords()\'>Ripeti</button>'}
-function markKnown(){document.getElementById('reviewArea').textContent='Ottimo, parola acquisita. Continua con il ripasso.'}
+function renderVocab(){document.getElementById('vocab').innerHTML=words.length?words.map(w=>`<div class="word"><b>${escapeHtml(w.en)}</b><span>${escapeHtml(w.it)}</span><br><small>${w.box>=SRS_INTERVALS.length?'Acquisita':'Ripasso tra '+dueLabel(w.nextDue)}</small></div>`).join(''):'<div class="word"><b>commute</b><span>andare al lavoro</span></div>'}
+function dueLabel(ts){const days=Math.max(0,Math.ceil((ts-Date.now())/86400000));return days<=0?'oggi':days+' giorno'+(days===1?'':'i')}
+function saveWords(){localStorage.setItem('neura-vocab',JSON.stringify(words));renderVocab()}
+function addWord(){const en=prompt('Parola o espressione inglese:');if(!en)return;const it=prompt('Traduzione italiana:');if(!it)return;words.push(normalizeWord({en:en.trim(),it:it.trim(),box:0,nextDue:Date.now()}));saveWords();bump('words')}
+let reviewIndex=null;
+function dueWords(){const now=Date.now();const due=words.map((w,i)=>({w,i})).filter(x=>x.w.nextDue<=now);return due.length?due:words.map((w,i)=>({w,i})).sort((a,b)=>a.w.nextDue-b.w.nextDue).slice(0,5)}
+function reviewWords(){if(!words.length){document.getElementById('reviewArea').textContent='Non hai ancora parole salvate. Aggiungine una per iniziare il ripasso.';return}const due=dueWords();const pick=due[Math.floor(Math.random()*due.length)];reviewIndex=pick.i;const w=pick.w;document.getElementById('reviewArea').innerHTML='<b>'+escapeHtml(w.en)+'</b><br>'+escapeHtml(w.it)+'<br><button onclick=\'markKnown()\'>La conosco</button> <button class=\'ghost\' onclick=\'reviewAgain()\'>Ripeti</button>'}
+function reviewAgain(){if(reviewIndex===null)return;words[reviewIndex].box=0;words[reviewIndex].nextDue=Date.now();saveWords();reviewWords()}
+function markKnown(){if(reviewIndex===null)return;const w=words[reviewIndex];w.box=Math.min(w.box+1,SRS_INTERVALS.length);w.nextDue=w.box>=SRS_INTERVALS.length?Date.now()+365*86400000:Date.now()+SRS_INTERVALS[w.box]*86400000;saveWords();document.getElementById('reviewArea').textContent=w.box>=SRS_INTERVALS.length?'Ottimo: parola acquisita.':'Ottimo. Prossimo ripasso tra '+SRS_INTERVALS[w.box]+' giorni.'}
 renderVocab();
 const drills=[['think','three','thought','through'],['travel','restaurant','comfortable','arrive']];
 function newDrill(){const d=drills[Math.floor(Math.random()*drills.length)];document.getElementById('drillArea').innerHTML=d.map(w=>`<div class="word"><b>${w}</b><span>Ascolta • ripeti</span></div>`).join('');document.getElementById('drillResult').textContent='Nuovo esercizio di pronuncia pronto. Ascolta, ripeti e confronta la tua voce.'}
+let mediaRecorder=null,recordedChunks=[],recordedUrl=null,currentDrill=[];
+async function analyzeAudio(blob,wordCount){
+const arrayBuffer=await blob.arrayBuffer();
+const ctx=new (window.AudioContext||window.webkitAudioContext)();
+const buffer=await ctx.decodeAudioData(arrayBuffer);
+const data=buffer.getChannelData(0),sr=buffer.sampleRate,duration=buffer.duration;
+let rms=0,activeFrames=0,silenceFrames=0,pitches=[];
+const frame=Math.round(sr*.025);
+for(let i=0;i+frame<data.length;i+=frame){
+let sum=0;for(let j=0;j<frame;j++){const v=data[i+j];sum+=v*v}
+const rmsFrame=Math.sqrt(sum/frame);rms+=rmsFrame;
+if(rmsFrame>.015)activeFrames++;else silenceFrames++;
+if(rmsFrame>.03){let bestLag=0,bestCorr=0;for(let lag=40;lag<200;lag++){let corr=0;for(let j=0;j<frame-lag;j++)corr+=data[i+j]*data[i+j+lag];if(corr>bestCorr){bestCorr=corr;bestLag=lag}}if(bestLag)pitches.push(sr/bestLag)}
+}
+ctx.close();rms/=Math.max(1,Math.floor(data.length/frame));
+const pauses=silenceFrames*.025,spoken=Math.max(.1,duration-pauses),wpm=Math.round(wordCount/(spoken/60));
+pitches.sort((a,b)=>a-b);const medianPitch=pitches.length?pitches[Math.floor(pitches.length/2)]:0;
+const paceScore=wpm>=90&&wpm<=160?100:wpm<90?Math.max(40,100-(90-wpm)*2):Math.max(40,100-(wpm-160)*1.5);
+return{duration:+duration.toFixed(2),pauses:+pauses.toFixed(2),wpm,medianPitch:Math.round(medianPitch),paceScore,volumeScore:Math.max(0,Math.min(100,Math.round(rms*900))),pauseScore:Math.max(0,Math.min(100,Math.round(100-pauses*18)))};
+}
 function recordDrill(){
 const out=document.getElementById('drillResult');
 const targets=[...document.querySelectorAll('#drillArea .word b')].map(x=>x.textContent.trim().toLowerCase());
+currentDrill=targets;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR){out.textContent='Il riconoscimento vocale non è disponibile in questo browser. Prova con Chrome.';return}
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){out.textContent='La registrazione audio non è disponibile in questo browser.';return}
 const rec=new SR();rec.lang='en-US';rec.maxAlternatives=3;out.textContent='Ascolto… pronuncia le parole mostrate.';
-rec.onresult=e=>{const said=[...e.results[0]].map(x=>x.transcript.toLowerCase()).join(' ');const ws=said.replace(/[^a-z ]/g,'').split(/\s+/);const hit=targets.filter(t=>ws.includes(t));const score=Math.round(100*hit.length/targets.length);out.innerHTML='<b>Hai detto:</b> '+escapeHtml(said)+'<br><b>Parole riconosciute:</b> '+hit.length+'/'+targets.length+' ('+score+'%).<br>'+(hit.length===targets.length?'Ottimo lavoro!':'Riprova più lentamente: mancano '+escapeHtml(targets.filter(t=>!hit.includes(t)).join(', '))+'.');bump('drills')};
+rec.onresult=async e=>{
+const said=[...e.results[0]].map(x=>x.transcript.toLowerCase()).join(' ');
+out.innerHTML='<b>Hai detto:</b> '+escapeHtml(said)+'<br><b>Analisi audio e fonemi in corso…</b>';
+let metrics=null;if(recordedChunks.length){try{metrics=await analyzeAudio(new Blob(recordedChunks,{type:'audio/webm'}),targets.length)}catch(_){}}
+try{
+const base=(backendEl.value.trim()||'/api/tutor').replace('/api/tutor','');
+const r=await fetch(base+'/api/pronunciation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target:targets,transcript:said,explanationLanguage:langEl.value,metrics,phonemes:targets.flatMap(w=>PHONEME_TARGETS[w]||[]).slice(0,8)})});
+const d=await r.json();if(!r.ok)throw new Error(d.error||'Valutazione non disponibile');
+const m=metrics||{};
+out.innerHTML='<b>Punteggio di corrispondenza:</b> '+d.overall+'/100<br>'+(m.duration?'<b>Analisi audio:</b> '+m.duration+' s • '+m.wpm+' parole/min • '+m.pauses+' s di pause • tono medio '+m.medianPitch+' Hz<br>':'')+d.perWord.map(w=>escapeHtml(w.target)+' → '+escapeHtml(w.heard||'—')+' ('+w.score+'/100)<br><small>'+escapeHtml(w.tip)+'</small>').join('<br>')+'<br><b>Fonemi da curare:</b><br>'+(d.perPhoneme||[]).map(p=>escapeHtml('/'+p.phoneme+'/')+' — '+p.score+'/100<br><small>'+escapeHtml(p.tip)+'</small>').join('<br>')+'<br><b>Consiglio:</b> '+escapeHtml(d.advice);
+bump('drills');
+}catch(err){
+const local=localPhonemes(targets,said);
+const words=said.replace(/[^a-z ]/g,'').split(/\s+/);const hit=targets.filter(t=>words.includes(t));const score=Math.round(100*hit.length/targets.length);
+out.innerHTML='<b>Valutazione locale:</b> '+score+'/100<br>Parole riconosciute: '+hit.length+'/'+targets.length+'.'+(metrics?'<br>Durata '+metrics.duration+' s • '+metrics.wpm+' parole/min • '+metrics.pauses+' s di pause.':'')+'<br><b>Fonemi target:</b><br>'+local.map(p=>'/'+escapeHtml(p.phoneme)+'/ — '+p.score+'/100<br><small>'+escapeHtml(p.tip)+'</small>').join('<br>');
+}};
 rec.onerror=e=>{out.textContent='Non sono riuscita ad ascoltarti ('+e.error+').'};
-rec.start()}
+rec.start();
+navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+recordedChunks=[];mediaRecorder=new MediaRecorder(stream);
+mediaRecorder.ondataavailable=e=>recordedChunks.push(e.data);
+mediaRecorder.onstop=()=>{if(recordedUrl)URL.revokeObjectURL(recordedUrl);recordedUrl=URL.createObjectURL(new Blob(recordedChunks,{type:'audio/webm'}));out.innerHTML+='<br><audio controls src="'+recordedUrl+'"></audio>'};
+mediaRecorder.start();setTimeout(()=>mediaRecorder.state!=='inactive'&&mediaRecorder.stop(),6000);
+}).catch(()=>{});
+}
 newDrill();
-document.getElementById('save').addEventListener('click',()=>{localStorage.setItem('neura-backend',backendEl.value);localStorage.setItem('neura-voice',voiceEl.value);localStorage.setItem('neura-lang',langEl.value);localStorage.setItem('neura-apikey',keyEl.value.trim());statusEl.innerHTML='<b>Preferenze salvate.</b>'});
+document.getElementById('save').addEventListener('click',()=>{localStorage.setItem('neura-backend',backendEl.value);localStorage.setItem('neura-voice',voiceEl.value);localStorage.setItem('neura-lang',langEl.value);statusEl.innerHTML='<b>Preferenze salvate.</b>'});
 document.getElementById('reminder').addEventListener('click',()=>{if('Notification' in window){Notification.requestPermission().then(p=>{if(p==='granted')new Notification('NEURA',{body:'È ora di praticare inglese per 10 minuti.'})})}});
 document.getElementById('export').addEventListener('click',()=>{const data={stats:getStats(),errors:JSON.parse(localStorage.getItem('neura-errors')||'{}'),vocab:words,streak:JSON.parse(localStorage.getItem('neura-streak')||'{}')};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='neura-progress.json';a.click()});
-document.getElementById('reset').addEventListener('click',()=>{if(confirm('Vuoi cancellare tutti i progressi, gli errori e le parole salvate?')){localStorage.removeItem('neura-stats');localStorage.removeItem('neura-errors');localStorage.removeItem('neura-vocab');localStorage.removeItem('neura-streak');words=[];renderStats();renderBadges();renderErrors();renderVocab();updateStreak()}});
+document.getElementById('reset').addEventListener('click',()=>{if(confirm('Vuoi cancellare tutti i progressi, gli errori e le parole salvate?')){localStorage.removeItem('neura-stats');localStorage.removeItem('neura-errors');localStorage.removeItem('neura-vocab');localStorage.removeItem('neura-streak');words=[];saveWords();renderStats();renderBadges();renderErrors();updateStreak()}});
 function updatePath(){const s=getStats();const lvl=(s.sessions||0)>=30?'B1 → B2':(s.sessions||0)>=10?'A2 → B1':'A2 → B1';document.getElementById('path').textContent=lvl}
 updatePath();
 function renderWeekly(){const s=getStats();const e=JSON.parse(localStorage.getItem('neura-errors')||'{}');const top=Object.entries(e).sort((a,b)=>b[1]-a[1]).slice(0,3);document.getElementById('wSessions').textContent=s.sessions||0;document.getElementById('wDrills').textContent=s.drills||0;document.getElementById('wWords').textContent=s.words||0;document.getElementById('wErrors').textContent=top.length?top.map(x=>x[0]).join(', '):'Nessuno'}
@@ -279,8 +329,9 @@ renderWeekly();
 let installPrompt=null;const installBtn=document.getElementById('installBtn');
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
 installBtn.addEventListener('click',async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;return}const iOS=/iphone|ipad|ipod/i.test(navigator.userAgent);alert(iOS?'Su iPhone: in Safari, tocca Condividi e scegli “Aggiungi a Home”.':'Per installare: apri il menu del browser e scegli “Installa app”.')});
-const sb=localStorage.getItem('neura-backend');if(sb)backendEl.value=sb;const sv=localStorage.getItem('neura-voice');if(sv)voiceEl.value=sv;const sl=localStorage.getItem('neura-lang');if(sl)langEl.value=sl;const sk=localStorage.getItem('neura-apikey');if(sk)keyEl.value=sk;
+const sb=localStorage.getItem('neura-backend');if(sb)backendEl.value=sb;const sv=localStorage.getItem('neura-voice');if(sv)voiceEl.value=sv;const sl=localStorage.getItem('neura-lang');if(sl)langEl.value=sl;
 renderStats();renderBadges();renderErrors();updateStreak();add('ai',openers[scenario]);speak(openers[scenario]);history.push({role:'assistant',content:openers[scenario]});
+window.addEventListener('unhandledrejection',()=>{busy=false;document.getElementById('send').disabled=false;statusEl.innerHTML='<b>Si è verificato un errore. Riprova.</b>'});
 </script>
 </body>
 </html>
