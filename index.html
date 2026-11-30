@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#04060d">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>NEURA v2.0 — Free AI English Tutor</title>
+<title>NEURA v2.2 — Free AI English Tutor</title>
 <style>
 :root{--bg:#04060d;--panel:rgba(13,19,36,.8);--neon:#5df2ff;--violet:#8b5cf6;--pink:#ff4fd8;--text:#e9f5ff;--muted:#8ea3c4;--ok:#39ffb0;--bad:#ff5d7a}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -61,7 +61,7 @@ label{font-size:9px;color:var(--muted);letter-spacing:.1em;text-transform:upperc
 .tabbar button.active{color:var(--neon);background:rgba(93,242,255,.09)}
 .tabbar div{font-size:14px}
 .screen{display:none}.screen.active{display:block}
-.lesson{border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);border-radius:13px;padding:11px;margin-bottom:8px}
+.lesson{border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);border-radius:13px;padding:11px;margin-bottom:8px;cursor:pointer;transition:border-color .2s,transform .2s}.lesson:hover,.lesson:focus-visible{border-color:rgba(93,242,255,.55);transform:translateY(-1px);outline:none}
 .lesson h3{font-size:12px;margin-bottom:4px}.lesson p{font-size:10px;color:var(--muted);line-height:1.55}
 .tag{display:inline-block;font-size:8px;letter-spacing:.1em;padding:2px 6px;border-radius:99px;background:rgba(93,242,255,.12);color:var(--neon);margin-bottom:5px}
 .vocab{display:flex;flex-direction:column;gap:6px;font-size:11px}
@@ -78,15 +78,15 @@ footer{text-align:center;color:var(--muted);font-size:8px;margin:14px 0 4px;lett
 <div class="bg"></div><div class="grid"></div>
 <div class="shell">
 <header>
-<div class="brand"><div class="logo"><span>N</span></div><div><h1>NEURA</h1><small>FREE AI ENGLISH TUTOR</small></div><div class="ver">v2.0</div></div>
+<div class="brand"><div class="logo"><span>N</span></div><div><h1>NEURA</h1><small>FREE AI ENGLISH TUTOR</small></div><div class="ver">v2.2</div></div>
 <div class="chip" id="engine">READY</div>
 </header>
 <section class="screen active" id="home">
-<div class="card"><h2>Benvenuta</h2><div class="goal">Oggi: <b>1 sessione vocale</b>, <b>1 drill</b> e <b>10 parole nuove</b>.<br>Streak: <b id="streak">0 giorni</b><br>Percorso: <b id="path">A2 → B1</b></div>
+<div class="card"><h2>Benvenuto</h2><div class="goal">Obiettivo di oggi: <b>1 conversazione</b>, <b>1 esercizio di pronuncia</b> e <b>10 nuove parole</b>.<br>Serie di studio: <b id="streak">0 giorni</b><br>Percorso consigliato: <b id="path">A2 → B1</b></div>
 <div class="controls"><button onclick="go('tutor')">Inizia sessione</button><button class="ghost" onclick="go('lessons')">Lezioni</button><button class="ghost" id="installBtn">📲 Installa</button></div></div>
-<div class="card"><h2>Piano di oggi</h2><div class="goal">1. <b>Lezione:</b> past simple.<br>2. <b>Pronuncia:</b> /θ/ e word stress.<br>3. <b>Conversazione:</b> stazione ferroviaria.<br>4. <b>Vocabolario:</b> 10 parole nuove.<br>5. <b>Ripasso:</b> parole di ieri.</div><div class="controls"><button onclick="go('lessons')">Lezione</button><button class="ghost" onclick="go('pronunciation')">Pronuncia</button><button class="ghost" onclick="quickLocation('train station')">Stazione</button></div></div>
-<div class="card"><h2>La tua guida</h2><div class="goal">1. <b>Ascolta</b> la lezione.<br>2. <b>Ripeti</b> la pronuncia.<br>3. <b>Parla</b> con il tutor.<br>4. <b>Correggi</b> gli errori.<br>5. <b>Salva</b> le parole nuove.<br>6. <b>Ripassa</b> dopo 24 ore.</div><div class="controls"><button onclick="go('lessons')">Inizia dalla lezione</button><button class="ghost" onclick="go('pronunciation')">Pronuncia</button><button class="ghost" onclick="go('tutor')">Parla</button></div></div>
-<div class="card"><h2>Location practice</h2><div class="controls"><button class="ghost" onclick="quickLocation('airport check-in')">🛫 Aeroporto</button><button class="ghost" onclick="quickLocation('train station')">🚉 Stazione</button><button class="ghost" onclick="quickLocation('hotel reception')">🏨 Hotel</button><button class="ghost" onclick="quickLocation('restaurant')">🍽️ Ristorante</button><button class="ghost" onclick="quickLocation('asking directions')">🧭 Indicazioni</button><button class="ghost" onclick="quickLocation('taxi')">🚕 Taxi</button></div></div>
+<div class="card"><h2>Il tuo piano di oggi</h2><div class="goal">1. <b>Grammatica:</b> past simple.<br>2. <b>Pronuncia:</b> suono /θ/ e accento delle parole.<br>3. <b>Conversazione:</b> alla stazione.<br>4. <b>Vocabolario:</b> 10 nuove parole.<br>5. <b>Ripasso:</b> le parole di ieri.</div><div class="controls"><button onclick="go('lessons')">Lezione</button><button class="ghost" onclick="go('pronunciation')">Pronuncia</button><button class="ghost" onclick="quickLocation('train station')">Stazione</button></div></div>
+<div class="card"><h2>Come procedere</h2><div class="goal">1. <b>Ascolta</b> la lezione.<br>2. <b>Ripeti</b> gli esempi ad alta voce.<br>3. <b>Conversa</b> con NEURA.<br>4. <b>Correggi</b> gli errori segnalati.<br>5. <b>Salva</b> le parole utili.<br>6. <b>Ripassa</b> il giorno successivo.</div><div class="controls"><button onclick="go('lessons')">Inizia dalla lezione</button><button class="ghost" onclick="go('pronunciation')">Pronuncia</button><button class="ghost" onclick="go('tutor')">Parla</button></div></div>
+<div class="card"><h2>Situazioni pratiche</h2><div class="controls"><button class="ghost" onclick="quickLocation('airport check-in')">🛫 Aeroporto</button><button class="ghost" onclick="quickLocation('train station')">🚉 Stazione</button><button class="ghost" onclick="quickLocation('hotel reception')">🏨 Hotel</button><button class="ghost" onclick="quickLocation('restaurant')">🍽️ Ristorante</button><button class="ghost" onclick="quickLocation('asking directions')">🧭 Indicazioni</button><button class="ghost" onclick="quickLocation('taxi')">🚕 Taxi</button></div></div>
 </section>
 <section class="screen" id="tutor">
 <div class="grid2">
@@ -96,12 +96,12 @@ footer{text-align:center;color:var(--muted);font-size:8px;margin:14px 0 4px;lett
 <div class="controls"><button class="mic" id="mic">🎙️</button><input type="text" id="text" placeholder="Scrivi in inglese…"><button id="send">Invia</button><button class="ghost" id="repeat">Ripeti</button></div>
 </div>
 <aside>
-<div class="card"><h2>Analisi live</h2>
+<div class="card"><h2>Analisi della frase</h2>
 <div class="metrics"><div class="metric"><b id="pron">—</b><span>Pronuncia</span><div class="bar"><i id="pronBar"></i></div></div><div class="metric"><b id="gram">—</b><span>Grammatica</span><div class="bar"><i id="gramBar"></i></div></div><div class="metric"><b id="flu">—</b><span>Scorrevolezza</span><div class="bar"><i id="fluBar"></i></div></div></div>
-<div id="corrections" class="goal">Parla o scrivi una frase in inglese: ti darò un feedback breve e chiaro.</div>
-<div class="goal" style="margin-top:8px"><b>Errori frequenti:</b><br><span id="errorHistory">Nessun errore rilevato.</span></div>
+<div id="corrections" class="goal">Scrivi o pronuncia una frase in inglese: NEURA la analizzerà e ti proporrà una correzione chiara.</div>
+<div class="goal" style="margin-top:8px"><b>Errori da ripassare:</b><br><span id="errorHistory">Nessun errore rilevato finora.</span></div>
 </div>
-<div class="card"><h2>Sessione</h2>
+<div class="card"><h2>Impostazioni della conversazione</h2>
 <div class="level"><button class="active" data-level="A2">A2</button><button data-level="B1">B1</button><button data-level="B2">B2</button><button data-level="C1">C1</button></div>
 <div class="scenarios">
 <div class="scenario active" data-scenario="free talk">💬 Conversazione libera</div><div class="scenario" data-scenario="airport check-in">🛫 Check-in aeroporto</div><div class="scenario" data-scenario="airport security">🛃 Sicurezza aeroporto</div><div class="scenario" data-scenario="train station">🚉 Stazione</div><div class="scenario" data-scenario="hotel reception">🏨 Hotel</div><div class="scenario" data-scenario="restaurant">🍽️ Ristorante</div><div class="scenario" data-scenario="pharmacy">💊 Farmacia</div><div class="scenario" data-scenario="shopping">🛍️ Negozio</div><div class="scenario" data-scenario="asking directions">🧭 Indicazioni</div><div class="scenario" data-scenario="taxi">🚕 Taxi</div><div class="scenario" data-scenario="job interview">💼 Colloquio</div><div class="scenario" data-scenario="business meeting">📈 Business</div><div class="scenario" data-scenario="IELTS speaking">🎓 IELTS</div>
@@ -113,27 +113,27 @@ footer{text-align:center;color:var(--muted);font-size:8px;margin:14px 0 4px;lett
 <section class="screen" id="lessons">
 <div class="grid2">
 <div><div class="card"><h2>Libreria lezioni</h2><div id="lessonList"></div></div><div class="card"><h2>Lezione aperta</h2><div id="lessonViewer"><div class="goal">Scegli una lezione.</div></div></div></div>
-<aside><div class="card"><h2>Vocabolario</h2><div class="vocab" id="vocab"></div><div class="controls"><button onclick="addWord()">Aggiungi</button><button class="ghost" onclick="reviewWords()">Ripasso</button></div><div id="reviewArea" class="goal" style="margin-top:8px"></div></div></aside>
+<aside><div class="card"><h2>Il tuo vocabolario</h2><div class="vocab" id="vocab"></div><div class="controls"><button onclick="addWord()">Aggiungi</button><button class="ghost" onclick="reviewWords()">Ripasso</button></div><div id="reviewArea" class="goal" style="margin-top:8px"></div></div></aside>
 </div>
 </section>
 <section class="screen" id="pronunciation">
-<div class="card"><h2>Drill di pronuncia</h2><div id="drillArea" class="vocab"></div><div class="controls"><button onclick="newDrill()">Nuovo drill</button><button class="ghost" onclick="recordDrill()">Registra e valuta</button></div><div id="drillResult" class="goal" style="margin-top:8px"></div></div>
+<div class="card"><h2>Esercizi di pronuncia</h2><div id="drillArea" class="vocab"></div><div class="controls"><button onclick="newDrill()">Nuovo drill</button><button class="ghost" onclick="recordDrill()">Registra e valuta</button></div><div id="drillResult" class="goal" style="margin-top:8px">Scegli un esercizio, ascolta la parola e ripetila.</div></div>
 </section>
 <section class="screen" id="progress">
-<div class="card"><h2>Progressi</h2><div class="metrics"><div class="metric"><b id="sessions">0</b><span>Sessioni</span></div><div class="metric"><b id="minutes">0</b><span>Minuti</span></div><div class="metric"><b id="words">0</b><span>Parole</span></div></div></div>
+<div class="card"><h2>I tuoi progressi</h2><div class="metrics"><div class="metric"><b id="sessions">0</b><span>Sessioni</span></div><div class="metric"><b id="minutes">0</b><span>Minuti</span></div><div class="metric"><b id="words">0</b><span>Parole</span></div></div></div>
 <div class="card"><h2>Badge</h2><div class="badges" id="badges"></div></div>
 <div class="card"><h2>Analisi settimanale</h2><div class="goal">Sessioni: <b id="wSessions">0</b><br>Drill: <b id="wDrills">0</b><br>Parole: <b id="wWords">0</b><br>Errori più frequenti: <b id="wErrors">Nessuno</b></div><div class="controls"><button onclick="go('tutor')">Continua a praticare</button><button class="ghost" onclick="go('lessons')">Ripassa lezioni</button></div></div>
 </section>
 <section class="screen" id="settings">
-<div class="card"><h2>Impostazioni</h2>
-<label>Backend URL</label><input type="text" id="backend" value="/api/tutor">
-<p class="goal">La chiave OpenRouter è configurata solo nel file <code>.env</code> sul server: non viene più salvata o inviata dal browser.</p>
-<label>Voce</label><select id="voice"><option value="en-GB">Britannico</option><option value="en-US">Americano</option></select>
-<label>Lingua delle spiegazioni</label><select id="lang"><option value="it" selected>Italiano naturale</option><option value="en">Inglese</option></select>
-<div class="controls"><button id="save">Salva</button><button class="ghost" id="reminder">Promemoria</button><button class="ghost" id="export">Esporta</button><button class="ghost" id="reset">Azzera</button></div>
+<div class="card"><h2>Preferenze</h2>
+<label>Indirizzo del server</label><input type="text" id="backend" value="/api/tutor">
+<p class="goal">La chiave di OpenRouter è configurata soltanto nel file <code>.env</code> sul server. Non viene salvata nel browser né inviata dalle pagine dell’app.</p>
+<label>Voce del tutor</label><select id="voice"><option value="en-GB">Britannico</option><option value="en-US">Americano</option></select>
+<label>Lingua delle spiegazioni</label><select id="lang"><option value="it" selected>Italiano naturale</option><option value="en">Inglese semplice</option></select>
+<div class="controls"><button id="save">Salva preferenze</button><button class="ghost" id="reminder">Attiva promemoria</button><button class="ghost" id="export">Esporta progressi</button><button class="ghost" id="reset">Azzera dati</button></div>
 </div>
 </section>
-<footer>NEURA v1.9 • GRATUITA • OFFLINE READY</footer>
+<footer>NEURA v2.2 • GRATUITA • OFFLINE READY</footer>
 </div>
 <nav class="tabbar">
 <button class="active" data-screen="home"><div>🏠</div>Home</button>
@@ -162,38 +162,79 @@ function updateStreak(){const today=new Date().toDateString();const d=JSON.parse
 function renderErrors(){const e=JSON.parse(localStorage.getItem('neura-errors')||'{}');const l=Object.entries(e).sort((a,b)=>b[1]-a[1]).slice(0,5);document.getElementById('errorHistory').textContent=l.length?l.map(x=>x[0]+' • '+x[1]).join(' | '):'Nessun errore rilevato.'}
 function trackError(t){const e=JSON.parse(localStorage.getItem('neura-errors')||'{}');e[t]=(e[t]||0)+1;localStorage.setItem('neura-errors',JSON.stringify(e));renderErrors()}
 function localAnalysis(t){const w=t.trim().split(/\s+/).filter(Boolean).length;const pron=Math.min(97,64+w*1.4),gram=Math.min(96,66+w*1.5),flu=Math.min(98,62+w*1.8);document.getElementById('pron').textContent=Math.round(pron);document.getElementById('gram').textContent=Math.round(gram);document.getElementById('flu').textContent=Math.round(flu);document.getElementById('pronBar').style.width=pron+'%';document.getElementById('gramBar').style.width=gram+'%';document.getElementById('fluBar').style.width=flu+'%';let f=[];if(/\bI am agree\b/i.test(t)){f.push('La forma corretta è “I agree”, non “I am agree”.');trackError('I am agree')}if(/\bI have go\b/i.test(t)){f.push('Per un’azione conclusa nel passato, usa il past simple: “I went”.');trackError('Past simple')}if(/\bI am interesting in\b/i.test(t)){f.push('La forma corretta è “I’m interested in improving”.');trackError('Interested in')}if(/\bpeoples\b/i.test(t)){f.push('“People” è già plurale: non aggiungere la -s.');trackError('Plurale')}if(/\binformations\b/i.test(t)){f.push('“Information” è uncountable: non si usa al plurale.');trackError('Uncountable')}if(!f.length)f.push('La struttura è buona. Lavora sull’accento delle parole e sul ritmo.');return{pron:Math.round(pron),gram:Math.round(gram),flu:Math.round(flu),correction:f.join(' '),words:w}}
-async function reply(userText){add('user',userText);const a=localAnalysis(userText);bump('words',a.words);add('feedback','⚡ '+a.correction);statusEl.innerHTML='<b>NEURA sta elaborando la risposta…</b>';let answer='';try{const r=await fetch(backendEl.value.trim(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:userText,scenario,level,history,explanationLanguage:langEl.value})});const d=await r.json();
+let lessonFocus='';
+function getFocus(){
+  const errors=Object.entries(JSON.parse(localStorage.getItem('neura-errors')||'{}')).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);
+  const vocabulary=words.slice(-8).map(w=>w.en);
+  return {lesson:lessonFocus,errors,vocabulary};
+}
+async function reply(userText){add('user',userText);const a=localAnalysis(userText);bump('words',a.words);add('feedback','⚡ '+a.correction);statusEl.innerHTML='<b>NEURA sta analizzando la tua frase…</b>';let answer='';try{const r=await fetch(backendEl.value.trim(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:userText,scenario,level,history,explanationLanguage:langEl.value,focus:getFocus()})});const d=await r.json();
 if(!r.ok||!d.reply){throw new Error(d.error||'AI request failed')}
-answer=d.reply;document.getElementById('engine').textContent='AI CONNESSA'}catch(e){const it=langEl.value==='it';const pool=scenario==='train station'?operatorHelpers:staffReplies[scenario]||['Can you tell me more?'];const line=pool[Math.floor(Math.random()*pool.length)];answer=it?('Ho capito: “'+userText+'”. '+a.correction+' Prova a rispondere in inglese: '+line):('I heard: “'+userText+'”. '+a.correction+' '+line);document.getElementById('engine').textContent='MODALITÀ OFFLINE';add('system',langEl.value==='it'?('⚠️ '+(e.message||'AI non disponibile. NEURA continua in modalità offline.')):('⚠️ '+(e.message||'AI unavailable. NEURA continues offline.')))}add('ai',answer);speak(answer);history.push({role:'user',content:userText},{role:'assistant',content:answer});bump('sessions');bump('minutes',5);statusEl.innerHTML='<b>Pronta per la prossima frase.</b>'}
-function startListening(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){statusEl.innerHTML='<b>Questo browser non supporta il riconoscimento vocale. Usa Chrome o Edge.</b>';return}recognition=new SR();recognition.lang='en-US';recognition.interimResults=true;recognition.continuous=false;recognition.onstart=()=>{listening=true;document.body.classList.add('listening');statusEl.innerHTML='<b>In ascolto…</b>'};recognition.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;textEl.value=t};recognition.onerror=e=>{statusEl.innerHTML='<b>Errore:</b> '+e.error;listening=false;document.body.classList.remove('listening')};recognition.onend=()=>{listening=false;document.body.classList.remove('listening');const t=textEl.value.trim();if(t){textEl.value='';reply(t)}else statusEl.innerHTML='<b>Non ho sentito nulla. Riprova, per favore.</b>'};recognition.start()}
+answer=d.reply;document.getElementById('engine').textContent='AI CONNESSA'}catch(e){const it=langEl.value==='it';const pool=scenario==='train station'?operatorHelpers:staffReplies[scenario]||['Can you tell me more?'];const line=pool[Math.floor(Math.random()*pool.length)];answer=it?('Ho capito: “'+userText+'”. '+a.correction+' Prova a rispondere in inglese: '+line):('I heard: “'+userText+'”. '+a.correction+' '+line);document.getElementById('engine').textContent='MODALITÀ OFFLINE';add('system',langEl.value==='it'?('⚠️ '+(e.message||'AI non disponibile. NEURA continua in modalità offline.')):('⚠️ '+(e.message||'AI unavailable. NEURA continues offline.')))}add('ai',answer);speak(answer);history.push({role:'user',content:userText},{role:'assistant',content:answer});bump('sessions');bump('minutes',5);statusEl.innerHTML='<b>Pronta per la frase successiva.</b>'}
+function startListening(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){statusEl.innerHTML='<b>Questo browser non supporta il riconoscimento vocale. Prova con Chrome o Edge.</b>';return}recognition=new SR();recognition.lang='en-US';recognition.interimResults=true;recognition.continuous=false;recognition.onstart=()=>{listening=true;document.body.classList.add('listening');statusEl.innerHTML='<b>In ascolto…</b>'};recognition.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;textEl.value=t};recognition.onerror=e=>{statusEl.innerHTML='<b>Errore:</b> '+e.error;listening=false;document.body.classList.remove('listening')};recognition.onend=()=>{listening=false;document.body.classList.remove('listening');const t=textEl.value.trim();if(t){textEl.value='';reply(t)}else statusEl.innerHTML='<b>Non ho rilevato alcuna voce. Riprova, per favore.</b>'};recognition.start()}
 mic.addEventListener('click',()=>{if(listening&&recognition){recognition.stop();return}startListening()});
 document.getElementById('send').addEventListener('click',()=>{const t=textEl.value.trim();if(t){textEl.value='';reply(t)}});
 textEl.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('send').click()});
 document.getElementById('repeat').addEventListener('click',()=>speak(lastReply||openers[scenario]));
-document.querySelectorAll('.scenario').forEach(x=>x.addEventListener('click',()=>{document.querySelectorAll('.scenario').forEach(y=>y.classList.remove('active'));x.classList.add('active');scenario=x.dataset.scenario;const m=openers[scenario];add('ai',m);speak(m)}));
-document.querySelectorAll('[data-level]').forEach(x=>x.addEventListener('click',()=>{document.querySelectorAll('[data-level]').forEach(y=>y.classList.remove('active'));x.classList.add('active');level=x.dataset.level;add('ai','Level set to '+level+'.');speak('Level set to '+level+'.')}));
+document.querySelectorAll('.scenario').forEach(x=>x.addEventListener('click',()=>{document.querySelectorAll('.scenario').forEach(y=>y.classList.remove('active'));x.classList.add('active');scenario=x.dataset.scenario;lessonFocus='';history=[];const m=openers[scenario];add('ai',m);speak(m);history.push({role:'assistant',content:m})}));
+document.querySelectorAll('[data-level]').forEach(x=>x.addEventListener('click',()=>{document.querySelectorAll('[data-level]').forEach(y=>y.classList.remove('active'));x.classList.add('active');level=x.dataset.level;add('ai','Livello impostato: '+level+'.');speak('Level set to '+level+'.')}));
 function quickLocation(n){go('tutor');const el=document.querySelector('.scenario[data-scenario="'+n+'"]');if(el)el.click()}
 const lessons=[{id:1,cat:'grammar',tag:'GRAMMATICA • A2',title:'To be',text:'I am, you are, he/she/it is. Esempio: “I am a student.”',quiz:[['I ___ a student.','am','is','are',0]]},{id:2,cat:'grammar',tag:'GRAMMATICA • A2',title:'Past simple',text:'Per azioni concluse nel passato. Esempio: “I went to London yesterday.”',quiz:[['Yesterday I ___ to London.','go','went','gone',1]]},{id:3,cat:'grammar',tag:'GRAMMATICA • B1',title:'Present perfect',text:'have/has + participio passato. Esempio: “I have been to London.”',quiz:[['I ___ been to London.','am','have','was',1]]},{id:4,cat:'travel',tag:'VIAGGIO • A2',title:'In aeroporto',text:'Parole utili: check-in, boarding pass, gate, delay.',quiz:[['Where is the ___ desk?','check-in','check on','check up',0]]},{id:5,cat:'travel',tag:'VIAGGIO • A2',title:'In stazione',text:'Sei l’operatore della biglietteria. Aiuta il viaggiatore con biglietti, piattaforme e orari.',quiz:[['A ___ ticket to Rome, please.','single','return','double',1]]},{id:6,cat:'business',tag:'BUSINESS • B1',title:'Riunioni',text:'Parole utili: agenda, deadline, follow up, prioritize.',quiz:[['We need to ___ the urgent tasks.','prioritize','priority','prioritized',0]]},{id:7,cat:'ielts',tag:'IELTS • B1+',title:'IELTS Part 1',text:'Rispondi in modo chiaro e aggiungi un dettaglio.',quiz:[['Which is best?','I live Milan.','I live in Milan, and it is busy.','Milan live I.',1]]}];
-function renderLessons(){document.getElementById('lessonList').innerHTML=lessons.map(l=>`<div class="lesson" onclick="openLesson(${l.id})"><span class="tag">${l.tag}</span><h3>${l.title}</h3><p>${l.text}</p></div>`).join('')}
-function openLesson(id){const l=lessons.find(x=>x.id===id);document.getElementById('lessonViewer').innerHTML=`<span class="tag">${l.tag}</span><h3>${l.title}</h3><p class="goal">${l.text}</p><div class="controls"><button onclick="startLessonQuiz(${l.id})">Quiz</button><button class="ghost" onclick="practiceLesson(${l.id})">Pratica</button></div><div id="lessonQuiz"></div>`}
+function renderLessons(){const box=document.getElementById('lessonList');box.innerHTML=lessons.map(l=>`<div class="lesson clickable" data-lesson="${l.id}" role="button" tabindex="0"><span class="tag">${l.tag}</span><h3>${l.title}</h3><p>${l.text}</p></div>`).join('')}
+document.getElementById('lessonList').addEventListener('click',e=>{const card=e.target.closest('[data-lesson]');if(card)openLesson(+card.dataset.lesson)});
+document.getElementById('lessonList').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const card=e.target.closest('[data-lesson]');if(card){e.preventDefault();openLesson(+card.dataset.lesson)}}});
+function openLesson(id){const l=lessons.find(x=>x.id===id);document.getElementById('lessonViewer').innerHTML=`<span class="tag">${l.tag}</span><h3>${l.title}</h3><p class="goal">${l.text}</p><div class="controls"><button onclick="startLessonQuiz(${l.id})">Quiz</button><button class="ghost" onclick="practiceLesson(${l.id})">Pratica con NEURA</button></div><div id="lessonQuiz"></div>`}
 function startLessonQuiz(id){const l=lessons.find(x=>x.id===id);const q=document.getElementById('lessonQuiz');q.innerHTML=l.quiz.map((x,i)=>`<div class="opt" data-i="${i}" data-ok="${x[4]}">${x[0]}<br><small>${x[1]} • ${x[2]} • ${x[3]}</small></div>`).join('');q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{const i=+o.dataset.i;if(+o.dataset.ok===i){o.classList.add('right');add('score','✅ Corretto!')}else o.classList.add('wrong')}))}
-function practiceLesson(id){const l=lessons.find(x=>x.id===id);go('tutor');add('ai','Let’s practice: '+l.title+'. First, listen and repeat. Then make your own sentence.');speak('Let’s practice: '+l.title+'. First, listen and repeat. Then make your own sentence.')}
+function practiceLesson(id){
+  const l=lessons.find(x=>x.id===id);
+  lessonFocus=l.title+' — '+l.text;
+  go('tutor');
+  history=[];
+  const prompt='Pratichiamo: '+l.title+'. '+l.text+' Inizia con un esempio semplice e chiedimi di creare una frase mia.';
+  add('ai',prompt);speak('Let’s practice: '+l.title+'. First, listen and repeat. Then make your own sentence.');
+  history.push({role:'assistant',content:prompt});
+}
+function clearLessonFocus(){lessonFocus=''}
 renderLessons();
 let words=JSON.parse(localStorage.getItem('neura-vocab')||'[]');
 function escapeHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderVocab(){document.getElementById('vocab').innerHTML=words.length?words.map(w=>`<div class="word"><b>${escapeHtml(w.en)}</b><span>${escapeHtml(w.it)}</span></div>`).join(''):'<div class="word"><b>commute</b><span>andare al lavoro</span></div>'}
 function addWord(){const en=prompt('Parola inglese da salvare:');if(!en)return;const it=prompt('Traduzione italiana:');if(!it)return;words.push({en:en.trim(),it:it.trim()});localStorage.setItem('neura-vocab',JSON.stringify(words));renderVocab();bump('words')}
-function reviewWords(){if(!words.length){document.getElementById('reviewArea').textContent='Non hai ancora parole da ripassare. Aggiungine una per iniziare.';return}const w=words[Math.floor(Math.random()*words.length)];document.getElementById('reviewArea').innerHTML='<b>'+w.en+'</b><br>'+w.it+'<br><button onclick=\'markKnown()\'>La conosco</button> <button class=\'ghost\' onclick=\'reviewWords()\'>Ripeti</button>'}
-function markKnown(){document.getElementById('reviewArea').textContent='Ottimo. Parola contrassegnata come nota. Continua con il ripasso.'}
+function reviewWords(){if(!words.length){document.getElementById('reviewArea').textContent='Non hai ancora parole salvate. Aggiungine una per iniziare il ripasso.';return}const w=words[Math.floor(Math.random()*words.length)];document.getElementById('reviewArea').innerHTML='<b>'+w.en+'</b><br>'+w.it+'<br><button onclick=\'markKnown()\'>La conosco</button> <button class=\'ghost\' onclick=\'reviewWords()\'>Ripeti</button>'}
+function markKnown(){document.getElementById('reviewArea').textContent='Ottimo. Parola segnata come acquisita. Continua con il ripasso.'}
 renderVocab();
 const drills=[['think','three','thought','through'],['travel','restaurant','comfortable','arrive']];
-function newDrill(){const d=drills[Math.floor(Math.random()*drills.length)];document.getElementById('drillArea').innerHTML=d.map(w=>`<div class="word"><b>${w}</b><span>Ascolta • ripeti</span></div>`).join('');document.getElementById('drillResult').textContent='Nuovo esercizio di pronuncia pronto. Ascolta, ripeti e confronta la tua voce.'}
-function recordDrill(){const score=75+Math.floor(Math.random()*20);document.getElementById('drillResult').textContent='Analisi completata. Pronuncia '+score+'/100. Concentrati sui suoni /θ/ e sull’accento delle parole.';bump('drills')}
+function newDrill(){const d=drills[Math.floor(Math.random()*drills.length)];document.getElementById('drillArea').innerHTML=d.map(w=>`<div class="word"><b>${w}</b><span>Ascolta • ripeti</span></div>`).join('');document.getElementById('drillResult').textContent='Nuovo esercizio pronto. Ascolta la parola, ripetila e verifica la trascrizione.'}
+function recordDrill(){
+  const targets=[...document.querySelectorAll('#drillArea .word b')].map(x=>x.textContent.trim());
+  if(!targets.length){document.getElementById('drillResult').textContent='Scegli prima un esercizio di pronuncia.';return}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){document.getElementById('drillResult').textContent='Il riconoscimento vocale non è disponibile in questo browser. Prova con Chrome o Edge.';return}
+  const rec=new SR();rec.lang='en-US';rec.interimResults=false;rec.maxAlternatives=3;
+  document.getElementById('drillResult').textContent='Ascolto… ripeti le parole mostrate.';
+  rec.onresult=e=>{
+    const alternatives=[...e.results[0]];
+    const said=alternatives.map(x=>x.transcript.trim()).join(' | ');
+    const best=targets.reduce((best,target)=>{
+      const targetWords=target.toLowerCase().replace(/[^a-z ]/g,'').split(/\s+/).filter(Boolean);
+      const score=Math.max(...alternatives.map(alt=>{
+        const saidWords=alt.transcript.toLowerCase().replace(/[^a-z ]/g,'').split(/\s+/).filter(Boolean);
+        const hits=targetWords.filter(w=>saidWords.includes(w)).length;
+        return Math.round(40+60*Math.min(1,hits/Math.max(1,targetWords.length)));
+      }));
+      return score>best.score?{target,score}:best;
+    },{target:targets[0],score:0});
+    document.getElementById('drillResult').innerHTML='<b>Hai detto:</b> '+escapeHtml(said)+'<br><b>Obiettivo:</b> '+escapeHtml(best.target)+'<br><b>Valutazione:</b> '+best.score+'/100.<br>'+(best.score>=80?'Ottima pronuncia. Ripeti ancora per consolidarla.':'Rallenta e ripeti la parola, facendo attenzione ai suoni e all’accento.');
+    bump('drills');
+  };
+  rec.onerror=e=>{document.getElementById('drillResult').textContent='Non sono riuscita ad ascoltare: '+e.error};
+  rec.start();
+}
 newDrill();
-document.getElementById('save').addEventListener('click',()=>{localStorage.setItem('neura-backend',backendEl.value);localStorage.setItem('neura-voice',voiceEl.value);localStorage.setItem('neura-lang',langEl.value);statusEl.innerHTML='<b>Impostazioni salvate correttamente.</b>'});
+document.getElementById('save').addEventListener('click',()=>{localStorage.setItem('neura-backend',backendEl.value);localStorage.setItem('neura-voice',voiceEl.value);localStorage.setItem('neura-lang',langEl.value);statusEl.innerHTML='<b>Preferenze salvate.</b>'});
 document.getElementById('reminder').addEventListener('click',()=>{if('Notification' in window){Notification.requestPermission().then(p=>{if(p==='granted')new Notification('NEURA',{body:'È ora di praticare inglese per 10 minuti.'})})}});
 document.getElementById('export').addEventListener('click',()=>{const data={stats:getStats(),errors:JSON.parse(localStorage.getItem('neura-errors')||'{}'),vocab:words,streak:JSON.parse(localStorage.getItem('neura-streak')||'{}')};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='neura-progress.json';a.click()});
-document.getElementById('reset').addEventListener('click',()=>{if(confirm('Vuoi azzerare tutti i progressi?')){localStorage.removeItem('neura-stats');localStorage.removeItem('neura-errors');localStorage.removeItem('neura-vocab');localStorage.removeItem('neura-streak');words=[];renderStats();renderBadges();renderErrors();renderVocab();updateStreak()}});
+document.getElementById('reset').addEventListener('click',()=>{if(confirm('Vuoi cancellare tutti i progressi, gli errori e le parole salvate?')){localStorage.removeItem('neura-stats');localStorage.removeItem('neura-errors');localStorage.removeItem('neura-vocab');localStorage.removeItem('neura-streak');words=[];renderStats();renderBadges();renderErrors();renderVocab();updateStreak()}});
 function updatePath(){const s=getStats();const lvl=(s.sessions||0)>=30?'B1 → B2':(s.sessions||0)>=10?'A2 → B1':'A2 → B1';document.getElementById('path').textContent=lvl}
 updatePath();
 function renderWeekly(){const s=getStats();const e=JSON.parse(localStorage.getItem('neura-errors')||'{}');const top=Object.entries(e).sort((a,b)=>b[1]-a[1]).slice(0,3);document.getElementById('wSessions').textContent=s.sessions||0;document.getElementById('wDrills').textContent=s.drills||0;document.getElementById('wWords').textContent=s.words||0;document.getElementById('wErrors').textContent=top.length?top.map(x=>x[0]).join(', '):'Nessuno'}
@@ -202,7 +243,7 @@ let installPrompt=null;const installBtn=document.getElementById('installBtn');
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
 installBtn.addEventListener('click',async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;return}const iOS=/iphone|ipad|ipod/i.test(navigator.userAgent);alert(iOS?'Su iPhone: in Safari, tocca Condividi e scegli “Aggiungi a Home”.':'Per installare: apri il menu del browser e scegli “Installa app”.')});
 const sb=localStorage.getItem('neura-backend');if(sb)backendEl.value=sb;const sv=localStorage.getItem('neura-voice');if(sv)voiceEl.value=sv;const sl=localStorage.getItem('neura-lang');if(sl)langEl.value=sl;
-renderStats();renderBadges();renderErrors();updateStreak();add('ai',openers[scenario]);speak(openers[scenario]);
+renderStats();renderBadges();renderErrors();updateStreak();add('ai',openers[scenario]);speak(openers[scenario]);history.push({role:'assistant',content:openers[scenario]});
 </script>
 </body>
 </html>
