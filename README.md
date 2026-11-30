@@ -1,4 +1,4 @@
-# NEURA v1.7
+# NEURA v1.8
 
 Nella stazione, l’utente è l’operatore della biglietteria e NEURA è il viaggiatore.
 
