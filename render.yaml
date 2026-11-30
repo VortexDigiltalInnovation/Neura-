@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: neura-server
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGIN
+        sync: false
+      - key: PUBLIC_URL
+        sync: false

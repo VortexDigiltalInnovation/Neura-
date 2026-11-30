@@ -1,6 +1,6 @@
 {
-  "name": "neura-free-english-tutor",
-  "version": "2.13.0",
+  "name": "neura-v3-connected",
+  "version": "3.0.0",
   "private": true,
   "scripts": {
     "start": "node server.js",

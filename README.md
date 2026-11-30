@@ -1,20 +1,11 @@
-# NEURA v2.13
+# NEURA v3 — connected
 
-- Dashboard dei progressi: medie di grammatica, vocabolario e scorrevolezza.
-- Errori frequenti, fonemi deboli e parole più difficili.
-- Suggerimento automatico su cosa ripassare.
-- Obiettivi settimanali e promemoria intelligenti.
-- Sessione guidata giornaliera in cinque passi.
-- Tutor AI con feedback JSON, analisi audio locale e analisi fonemica.
-- Vocabolario SRS: 1, 3, 7, 14 e 30 giorni.
-- Server proxy-only, validazione Zod, rate limiting, Helmet e whitelist modelli.
+Frontend statico per GitHub Pages + backend Node per OpenRouter.
 
-```bash
-npm install
-cp .env.example .env
-# inserisci OPENROUTER_API_KEY
-npm start
-npm test
-```
+- Lezioni con contenuto e pulsante “Pratica con NEURA”.
+- Pronuncia con drill, registrazione e valutazione; pulsante per usare le parole nel tutor.
+- Vocabolario con pulsante per praticare la parola nel tutor.
+- Progressi con suggerimenti e pulsanti per andare alla sezione giusta.
+- Backend sicuro con proxy OpenRouter, validazione, rate limiting e Helmet.
 
-Apri http://localhost:3001
+Vedi `DEPLOY.md` per il deploy.
