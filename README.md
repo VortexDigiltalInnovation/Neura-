@@ -1,41 +1,14 @@
-# NEURA v2.2
+# NEURA v2.3
 
-Tutor di inglese con AI, conversazione vocale, lezioni, pronuncia, vocabolario e progressi.
-
-## Avvio
-
+## Avvio con server (consigliato)
 ```bash
 npm install
-cp .env.example .env
+cp .env.example .env   # inserisci OPENROUTER_API_KEY
 npm start
 ```
+Apri http://localhost:3001
 
-Apri: http://localhost:3001
+## Uso da telefono / app installata
+Se l'app è ospitata come sito statico (senza Node), apri **Preferenze**, inserisci la chiave OpenRouter e salva: NEURA chiamerà OpenRouter direttamente. Con un server attivo viene usato prima il server.
 
-## Configurazione AI
-
-In `.env`:
-
-```env
-OPENROUTER_API_KEY=la-tua-chiave-openrouter
-OPENROUTER_MODEL=openai/gpt-4o-mini
-PORT=3001
-```
-
-La chiave resta soltanto sul server.
-
-## Funzioni collegate
-
-- **Lezione → Tutor:** “Pratica con NEURA” avvia una conversazione basata sulla lezione scelta.
-- **Errori → Tutor:** gli errori più frequenti entrano nel contesto della conversazione.
-- **Vocabolario → Tutor:** le ultime parole salvate possono essere riprese naturalmente.
-- **Pronuncia → Microfono:** l’app confronta la ripetizione con la parola target.
-- **Scenario → Memoria:** cambiando scenario, la conversazione riparte con il contesto corretto.
-
-## Miglioramenti
-
-- Italiano dell’interfaccia reso più naturale e coerente.
-- Tutor più contextuale: risponde al contenuto della frase e propone un follow-up.
-- Lezioni apribili in modo più robusto.
-- Esercizi di pronuncia collegati al riconoscimento vocale.
-- Cache aggiornata per evitare versioni obsolete.
+Ordine di funzionamento: server → modalità diretta → offline.
