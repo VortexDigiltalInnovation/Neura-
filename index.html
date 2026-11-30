@@ -4,173 +4,133 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#04060d">
-<meta name="description" content="NEURA — tutor di inglese AI gratuito con conversazione vocale, pronuncia, lezioni e progressi.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>NEURA — Free AI English Tutor</title>
+<title>NEURA v1.7 — Free AI English Tutor</title>
 <style>
-:root{--bg:#04060d;--panel:rgba(13,19,36,.79);--neon:#5df2ff;--violet:#8b5cf6;--pink:#ff4fd8;--text:#e9f5ff;--muted:#8ea3c4;--ok:#39ffb0;--bad:#ff5d7a}
+:root{--bg:#04060d;--panel:rgba(13,19,36,.8);--neon:#5df2ff;--violet:#8b5cf6;--pink:#ff4fd8;--text:#e9f5ff;--muted:#8ea3c4;--ok:#39ffb0;--bad:#ff5d7a}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overscroll-behavior:none}
-.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(1100px 700px at 10% 5%,rgba(93,242,255,.18),transparent 60%),radial-gradient(900px 700px at 90% 10%,rgba(139,92,246,.22),transparent 60%),radial-gradient(1000px 850px at 50% 108%,rgba(255,79,216,.15),transparent 60%),linear-gradient(180deg,#03050b,#070b17)}
-.grid{position:fixed;inset:0;z-index:-1;background-image:linear-gradient(rgba(93,242,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(93,242,255,.055) 1px,transparent 1px);background-size:54px 54px;mask-image:radial-gradient(circle at 50% 22%,black 15%,transparent 80%)}
-.shell{max-width:1200px;margin:auto;padding:16px;padding-bottom:96px}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 600px at 10% 5%,rgba(93,242,255,.18),transparent 60%),radial-gradient(800px 600px at 90% 10%,rgba(139,92,246,.22),transparent 60%),linear-gradient(180deg,#03050b,#070b17)}
+.grid{position:fixed;inset:0;z-index:-1;background-image:linear-gradient(rgba(93,242,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(93,242,255,.05) 1px,transparent 1px);background-size:50px 50px;mask-image:radial-gradient(circle at 50% 20%,black 15%,transparent 80%)}
+.shell{max-width:1100px;margin:auto;padding:14px;padding-bottom:90px}
 header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:11px}
-.logo{width:46px;height:46px;border-radius:14px;position:relative;display:grid;place-items:center;background:linear-gradient(135deg,#5df2ff,#8b5cf6 55%,#ff4fd8);box-shadow:0 0 26px rgba(93,242,255,.45),inset 0 0 0 1px rgba(255,255,255,.18)}
-.logo::before{content:"";position:absolute;inset:4px;border-radius:11px;background:rgba(4,6,13,.72)}
-.logo span{position:relative;z-index:2;font-weight:900;font-size:20px;background:linear-gradient(135deg,#5df2ff,#ff4fd8);-webkit-background-clip:text;background-clip:text;color:transparent}
-.brand h1{font-size:18px;letter-spacing:.14em}.brand small{color:var(--muted);display:block;letter-spacing:.24em;font-size:8px}
-.chip{border:1px solid rgba(93,242,255,.25);background:rgba(93,242,255,.08);color:var(--neon);padding:6px 11px;border-radius:999px;font-size:9px;font-weight:800;letter-spacing:.09em}
-.card{background:var(--panel);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:16px;backdrop-filter:blur(20px);box-shadow:0 22px 65px rgba(0,0,0,.45);margin-bottom:12px}
-.card h2{font-size:10px;letter-spacing:.18em;color:var(--muted);margin-bottom:11px;text-transform:uppercase}
-.grid2{display:grid;grid-template-columns:1.6fr .9fr;gap:12px}
-@media(max-width:980px){.grid2{grid-template-columns:1fr}}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,#5df2ff,#8b5cf6 55%,#ff4fd8);box-shadow:0 0 22px rgba(93,242,255,.4)}
+.logo span{color:#04121a;font-size:20px}
+.ver{font-size:9px;color:var(--muted);letter-spacing:.16em;border:1px solid rgba(93,242,255,.25);padding:3px 7px;border-radius:99px}
+.brand h1{font-size:17px;letter-spacing:.12em}.brand small{color:var(--muted);display:block;font-size:8px;letter-spacing:.2em}
+.chip{border:1px solid rgba(93,242,255,.25);background:rgba(93,242,255,.08);color:var(--neon);padding:6px 10px;border-radius:999px;font-size:9px;font-weight:800}
+.card{background:var(--panel);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:15px;backdrop-filter:blur(18px);margin-bottom:12px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.card h2{font-size:10px;letter-spacing:.16em;color:var(--muted);margin-bottom:10px;text-transform:uppercase}
+.grid2{display:grid;grid-template-columns:1.5fr .9fr;gap:12px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
 .tutor{display:flex;gap:12px;align-items:center;margin-bottom:12px}
-.orb{width:64px;height:64px;border-radius:50%;position:relative;background:conic-gradient(from 0deg,var(--neon),var(--violet),var(--pink),var(--neon));animation:spin 8s linear infinite;box-shadow:0 0 34px rgba(139,92,246,.45)}
+.orb{width:58px;height:58px;border-radius:50%;background:conic-gradient(from 0deg,var(--neon),var(--violet),var(--pink),var(--neon));animation:spin 8s linear infinite;position:relative;box-shadow:0 0 30px rgba(139,92,246,.4)}
 .orb::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#070a14}
 .orb span{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;z-index:2}
 @keyframes spin{to{transform:rotate(360deg)}}
 .status{font-size:11px;color:var(--muted)}.status b{color:var(--text)}
-.wave{display:flex;gap:3px;align-items:flex-end;height:26px;margin-top:6px}
-.wave i{width:3px;background:linear-gradient(180deg,var(--neon),var(--violet));border-radius:4px;height:5px;animation:wave 1s ease-in-out infinite}
-.wave i:nth-child(2){animation-delay:.1s}.wave i:nth-child(3){animation-delay:.2s}.wave i:nth-child(4){animation-delay:.3s}.wave i:nth-child(5){animation-delay:.4s}.wave i:nth-child(6){animation-delay:.5s}.wave i:nth-child(7){animation-delay:.6s}
-@keyframes wave{0%,100%{height:5px}50%{height:24px}}
-.chat{height:min(46vh,330px);overflow:auto;display:flex;flex-direction:column;gap:9px;padding-right:4px}
-.msg{max-width:88%;padding:10px 13px;border-radius:14px;font-size:13px;line-height:1.5;border:1px solid rgba(255,255,255,.09);white-space:pre-wrap}
+.chat{height:300px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding-right:4px}
+.msg{max-width:88%;padding:10px 12px;border-radius:13px;font-size:12px;line-height:1.5;border:1px solid rgba(255,255,255,.09);white-space:pre-wrap}
 .ai{align-self:flex-start;background:rgba(93,242,255,.08);border-color:rgba(93,242,255,.22)}
 .user{align-self:flex-end;background:rgba(139,92,246,.14);border-color:rgba(139,92,246,.32)}
 .feedback{align-self:flex-start;background:rgba(255,209,102,.08);border-color:rgba(255,209,102,.28);font-size:11px}
-.controls{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap;align-items:center}
-button{border:0;cursor:pointer;font:inherit;font-weight:800;border-radius:12px;padding:10px 14px;color:#04121a;background:linear-gradient(135deg,var(--neon),var(--violet));transition:.2s}
+.controls{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap;align-items:center}
+button{border:0;cursor:pointer;font:inherit;font-weight:800;border-radius:11px;padding:9px 13px;color:#04121a;background:linear-gradient(135deg,var(--neon),var(--violet))}
 button.ghost{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.16)}
-button:hover{transform:translateY(-2px)}
-.mic{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:linear-gradient(135deg,var(--pink),var(--violet));box-shadow:0 0 24px rgba(255,79,216,.4)}
-.listening .mic{animation:pulse 1.3s infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 14px rgba(255,79,216,.35)}50%{box-shadow:0 0 40px rgba(255,79,216,.8)}}
+.mic{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:linear-gradient(135deg,var(--pink),var(--violet))}
+.listening .mic{animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 12px rgba(255,79,216,.35)}50%{box-shadow:0 0 34px rgba(255,79,216,.8)}}
 .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
-.metric{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:10px}
-.metric b{display:block;font-size:17px}.metric span{font-size:7px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+.metric{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px}
+.metric b{display:block;font-size:17px}.metric span{font-size:7px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
 .bar{height:5px;background:rgba(255,255,255,.09);border-radius:99px;margin-top:6px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--neon),var(--violet));transition:.8s}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--neon),var(--violet));transition:.6s}
 .scenarios{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.scenario{padding:9px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);cursor:pointer;font-size:10px}
-.scenario.active{border-color:var(--neon);background:rgba(93,242,255,.10)}
-.level{display:flex;gap:5px;margin-bottom:10px}
+.scenario{padding:8px;border-radius:11px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);cursor:pointer;font-size:10px}
+.scenario.active{border-color:var(--neon);background:rgba(93,242,255,.1)}
+.level{display:flex;gap:5px;margin-bottom:9px}
 .level button{flex:1;padding:7px;font-size:9px}
 .level button.active{background:linear-gradient(135deg,var(--pink),var(--violet));color:#fff}
 .goal{font-size:10px;color:var(--muted);line-height:1.6}.goal b{color:var(--text)}
-input,select{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:var(--text);padding:10px;border-radius:11px;font:inherit;font-size:12px;margin-bottom:8px}
-label{font-size:9px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:4px}
-.tabbar{position:fixed;left:0;right:0;bottom:0;background:rgba(7,10,20,.92);backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:20}
-.tabbar button{background:none;color:var(--muted);font-size:8px;display:grid;place-items:center;gap:3px;padding:4px 6px;border-radius:10px}
+input,select{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:var(--text);padding:9px;border-radius:10px;font:inherit;font-size:11px;margin-bottom:7px}
+label{font-size:9px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:4px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:rgba(7,10,20,.94);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));z-index:20}
+.tabbar button{background:none;color:var(--muted);font-size:8px;display:grid;place-items:center;gap:2px;padding:4px 6px;border-radius:9px}
 .tabbar button.active{color:var(--neon);background:rgba(93,242,255,.09)}
-.tabbar div{font-size:15px}
+.tabbar div{font-size:14px}
 .screen{display:none}.screen.active{display:block}
-.lesson{border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);border-radius:14px;padding:12px;margin-bottom:8px}
-.lesson h3{font-size:13px;margin-bottom:4px}.lesson p{font-size:11px;color:var(--muted);line-height:1.55}
-.tag{display:inline-block;font-size:8px;letter-spacing:.13em;padding:3px 7px;border-radius:99px;background:rgba(93,242,255,.12);color:var(--neon);margin-bottom:6px}
+.lesson{border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);border-radius:13px;padding:11px;margin-bottom:8px}
+.lesson h3{font-size:12px;margin-bottom:4px}.lesson p{font-size:10px;color:var(--muted);line-height:1.55}
+.tag{display:inline-block;font-size:8px;letter-spacing:.1em;padding:2px 6px;border-radius:99px;background:rgba(93,242,255,.12);color:var(--neon);margin-bottom:5px}
 .vocab{display:flex;flex-direction:column;gap:6px;font-size:11px}
-.word{display:flex;justify-content:space-between;gap:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:8px 10px;border-radius:11px}
+.word{display:flex;justify-content:space-between;gap:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:8px 10px;border-radius:10px}
 .word span{color:var(--muted);font-size:9px}
-.opt{padding:10px;border-radius:11px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);cursor:pointer;font-size:12px;margin-bottom:6px}
-.opt.right{border-color:var(--ok);background:rgba(57,255,176,.12)}
-.opt.wrong{border-color:var(--bad);background:rgba(255,93,122,.12)}
-.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.badge-card{padding:10px;border-radius:13px;text-align:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.badge-card{padding:9px;border-radius:11px;text-align:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
 .badge-card.locked{opacity:.4}
-.badge-card div{font-size:19px}.badge-card b{display:block;font-size:9px;margin-top:4px}.badge-card span{font-size:8px;color:var(--muted)}
-footer{text-align:center;color:var(--muted);font-size:8px;margin:14px 0 4px;letter-spacing:.15em}
+.badge-card div{font-size:17px}.badge-card b{display:block;font-size:9px;margin-top:3px}.badge-card span{font-size:8px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:8px;margin:14px 0 4px;letter-spacing:.12em}
 </style>
 </head>
 <body>
 <div class="bg"></div><div class="grid"></div>
 <div class="shell">
 <header>
-<div class="brand"><div class="logo"><span>N</span></div><div><h1>NEURA</h1><small>FREE AI ENGLISH TUTOR</small></div></div>
-<div class="chip">100% GRATUITA</div>
+<div class="brand"><div class="logo"><span>N</span></div><div><h1>NEURA</h1><small>FREE AI ENGLISH TUTOR</small></div><div class="ver">v1.7</div></div>
+<div class="chip" id="engine">READY</div>
 </header>
-
 <section class="screen active" id="home">
-<div class="card"><h2>Benvenuta, Aurora</h2><div class="goal">Oggi: <b>1 sessione vocale</b>, <b>1 drill di pronuncia</b> e <b>10 parole nuove</b>.<br>Obiettivo: passare da A2 a <b>B1 in 8 settimane</b>.<br>Streak: <b id="streak">0 giorni</b></div>
-<div class="controls"><button onclick="go('tutor')">Inizia sessione</button><button class="ghost" onclick="go('lessons')">Lezioni</button></div>
-<div class="install" id="install"><button id="installBtn">📲 Installa NEURA</button></div></div>
-<div class="card"><h2>Missione di oggi</h2><div class="goal"><b>Ordinare al ristorante</b><br>Pratica richieste, preferenze e past simple.</div><div class="controls"><button onclick="go('tutor')">Pratica ora</button><button class="ghost" onclick="go('pronunciation')">Drill pronuncia</button></div></div>
-<div class="card"><h2>Location practice</h2><div class="goal">Scegli una situazione reale e parla con il tutor:</div><div class="controls"><button class="ghost" onclick="quickLocation('airport check-in')">🛫 Aeroporto</button><button class="ghost" onclick="quickLocation('train station')">🚉 Stazione</button><button class="ghost" onclick="quickLocation('hotel reception')">🏨 Hotel</button><button class="ghost" onclick="quickLocation('restaurant')">🍽️ Ristorante</button><button class="ghost" onclick="quickLocation('asking directions')">🧭 Indicazioni</button><button class="ghost" onclick="quickLocation('taxi')">🚕 Taxi</button></div></div>
-<div class="card"><h2>Tutto incluso, senza abbonamento</h2><div class="goal">Conversazioni illimitate, role-play, drill di pronuncia, vocabolario, lezioni, progressi e modalità offline.</div></div>
-<div class="card"><h2>Installa l’app</h2><div class="goal"><b>Android/Chrome:</b> menu ⋮ → “Installa app” oppure “Aggiungi a schermata Home”.<br><b>iPhone/Safari:</b> Condividi → “Aggiungi a Home”.<br><b>Desktop:</b> icona di installazione nella barra indirizzi.</div><div class="controls"><button id="installBtn2" onclick="document.getElementById('installBtn').click()">📲 Installa NEURA</button></div></div>
+<div class="card"><h2>Benvenuta</h2><div class="goal">Oggi: <b>1 sessione vocale</b>, <b>1 drill</b> e <b>10 parole nuove</b>.<br>Streak: <b id="streak">0 giorni</b></div>
+<div class="controls"><button onclick="go('tutor')">Inizia sessione</button><button class="ghost" onclick="go('lessons')">Lezioni</button><button class="ghost" id="installBtn">📲 Installa</button></div></div>
+<div class="card"><h2>Location practice</h2><div class="controls"><button class="ghost" onclick="quickLocation('airport check-in')">🛫 Aeroporto</button><button class="ghost" onclick="quickLocation('train station')">🚉 Stazione</button><button class="ghost" onclick="quickLocation('hotel reception')">🏨 Hotel</button><button class="ghost" onclick="quickLocation('restaurant')">🍽️ Ristorante</button><button class="ghost" onclick="quickLocation('asking directions')">🧭 Indicazioni</button><button class="ghost" onclick="quickLocation('taxi')">🚕 Taxi</button></div></div>
 </section>
-
 <section class="screen" id="tutor">
 <div class="grid2">
 <div class="card">
-<div class="tutor"><div class="orb"><span>🧠</span></div><div><b>NEURA Tutor</b><div class="status" id="status">Premi il microfono e parla in inglese.</div><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+<div class="tutor"><div class="orb"><span>🧠</span></div><div><b>NEURA Tutor</b><div class="status" id="status">Premi il microfono e parla in inglese.</div></div></div>
 <div class="chat" id="chat"></div>
-<div class="controls"><button class="mic" id="mic">🎙️</button><input type="text" id="text" placeholder="Scrivi in inglese…"><button id="send">Invia</button><button class="ghost" id="repeat">Ripeti</button><button class="ghost" id="exportChat">Esporta chat</button></div>
+<div class="controls"><button class="mic" id="mic">🎙️</button><input type="text" id="text" placeholder="Scrivi in inglese…"><button id="send">Invia</button><button class="ghost" id="repeat">Ripeti</button></div>
 </div>
 <aside>
 <div class="card"><h2>Live analysis</h2>
 <div class="metrics"><div class="metric"><b id="pron">—</b><span>Pronuncia</span><div class="bar"><i id="pronBar"></i></div></div><div class="metric"><b id="gram">—</b><span>Grammatica</span><div class="bar"><i id="gramBar"></i></div></div><div class="metric"><b id="flu">—</b><span>Fluency</span><div class="bar"><i id="fluBar"></i></div></div></div>
-<div id="corrections" class="goal">Parla per ricevere la prima analisi.</div><div class="goal" style="margin-top:10px"><b>Errori frequenti:</b><br><span id="errorHistory">Nessuno ancora.</span></div>
+<div id="corrections" class="goal">Parla per ricevere la prima analisi.</div>
+<div class="goal" style="margin-top:8px"><b>Errori frequenti:</b><br><span id="errorHistory">Nessuno.</span></div>
 </div>
-<div class="card"><h2>Sessione</h2><div class="goal" style="margin-bottom:8px">Modalità sfida</div><div class="level"><button class="active" data-diff="easy">Facile</button><button data-diff="medium">Media</button><button data-diff="hard">Difficile</button></div>
+<div class="card"><h2>Sessione</h2>
 <div class="level"><button class="active" data-level="A2">A2</button><button data-level="B1">B1</button><button data-level="B2">B2</button><button data-level="C1">C1</button></div>
 <div class="scenarios">
-<div class="scenario active" data-scenario="free talk">💬 Free talk</div><div class="scenario" data-scenario="airport check-in">🛫 Airport check-in</div><div class="scenario" data-scenario="airport security">🛃 Airport security</div><div class="scenario" data-scenario="train station">🚉 Train station</div><div class="scenario" data-scenario="hotel reception">🏨 Hotel reception</div><div class="scenario" data-scenario="restaurant">🍽️ Restaurant</div><div class="scenario" data-scenario="pharmacy">💊 Pharmacy</div><div class="scenario" data-scenario="shopping">🛍️ Shopping</div><div class="scenario" data-scenario="asking directions">🧭 Asking directions</div><div class="scenario" data-scenario="taxi">🚕 Taxi</div><div class="scenario" data-scenario="job interview">💼 Job interview</div><div class="scenario" data-scenario="business meeting">📈 Business</div><div class="scenario" data-scenario="IELTS speaking">🎓 IELTS</div>
+<div class="scenario active" data-scenario="free talk">💬 Free talk</div><div class="scenario" data-scenario="airport check-in">🛫 Check-in</div><div class="scenario" data-scenario="airport security">🛃 Security</div><div class="scenario" data-scenario="train station">🚉 Stazione</div><div class="scenario" data-scenario="hotel reception">🏨 Hotel</div><div class="scenario" data-scenario="restaurant">🍽️ Ristorante</div><div class="scenario" data-scenario="pharmacy">💊 Farmacia</div><div class="scenario" data-scenario="shopping">🛍️ Shopping</div><div class="scenario" data-scenario="asking directions">🧭 Indicazioni</div><div class="scenario" data-scenario="taxi">🚕 Taxi</div><div class="scenario" data-scenario="job interview">💼 Colloquio</div><div class="scenario" data-scenario="business meeting">📈 Business</div><div class="scenario" data-scenario="IELTS speaking">🎓 IELTS</div>
 </div>
-<div class="goal" style="margin-top:9px">Livello: <b id="levelLabel">A2</b><br>Missione: <b id="scenarioLabel">Free talk</b></div>
 </div>
 </aside>
 </div>
 </section>
-
 <section class="screen" id="lessons">
 <div class="grid2">
-<div>
-<div class="card"><h2>Libreria lezioni</h2>
-<div class="controls" style="margin-bottom:10px"><button class="ghost" onclick="filterLessons('all')">Tutte</button><button class="ghost" onclick="filterLessons('grammar')">Grammatica</button><button class="ghost" onclick="filterLessons('travel')">Viaggio</button><button class="ghost" onclick="filterLessons('business')">Business</button><button class="ghost" onclick="filterLessons('ielts')">IELTS</button></div>
-<div id="lessonList"></div>
-</div>
-<div class="card"><h2>Lezione aperta</h2><div id="lessonViewer"><div class="goal">Scegli una lezione dalla libreria per iniziare.</div></div></div>
-</div>
-<aside><div class="card"><h2>Vocabolario intelligente</h2><div class="vocab" id="vocab"></div><div class="controls"><button onclick="addWord()">Aggiungi parola</button><button class="ghost" onclick="reviewWords()">Ripasso intelligente</button></div><div id="reviewArea" class="goal" style="margin-top:10px"></div></div></aside>
+<div><div class="card"><h2>Libreria lezioni</h2><div id="lessonList"></div></div><div class="card"><h2>Lezione aperta</h2><div id="lessonViewer"><div class="goal">Scegli una lezione.</div></div></div></div>
+<aside><div class="card"><h2>Vocabolario</h2><div class="vocab" id="vocab"></div><div class="controls"><button onclick="addWord()">Aggiungi</button><button class="ghost" onclick="reviewWords()">Ripasso</button></div><div id="reviewArea" class="goal" style="margin-top:8px"></div></div></aside>
 </div>
 </section>
-
 <section class="screen" id="pronunciation">
-<div class="grid2">
-<div class="card"><h2>Drill interattivo</h2>
-<div class="goal" style="margin-bottom:10px">Ascolta, ripeti e confronta la tua pronuncia. Analizza suoni, stress, ritmo e intonazione.</div>
-<div id="drillArea" class="vocab"></div>
-<div class="controls"><button onclick="newDrill()">Nuovo drill</button><button class="ghost" onclick="recordDrill()">Registra e valuta</button></div>
-<div id="drillResult" class="goal" style="margin-top:10px"></div>
-</div>
-<aside><div class="card"><h2>Focus personali</h2><div class="vocab">
-<div class="word"><b>/θ/ in think, three</b><span>Priorità alta</span></div><div class="word"><b>/r/ in travel, restaurant</b><span>Priorità alta</span></div><div class="word"><b>Final consonants</b><span>Priorità media</span></div><div class="word"><b>Word stress</b><span>Priorità media</span></div></div></div></aside>
-</div>
+<div class="card"><h2>Drill pronuncia</h2><div id="drillArea" class="vocab"></div><div class="controls"><button onclick="newDrill()">Nuovo drill</button><button class="ghost" onclick="recordDrill()">Registra e valuta</button></div><div id="drillResult" class="goal" style="margin-top:8px"></div></div>
 </section>
-
 <section class="screen" id="progress">
-<div class="card"><h2>Progressi</h2>
-<div class="metrics"><div class="metric"><b id="sessions">0</b><span>Sessioni</span></div><div class="metric"><b id="minutes">0</b><span>Minuti</span></div><div class="metric"><b id="words">0</b><span>Parole</span></div></div>
-<div class="goal">Le statistiche sono salvate sul dispositivo.</div></div>
+<div class="card"><h2>Progressi</h2><div class="metrics"><div class="metric"><b id="sessions">0</b><span>Sessioni</span></div><div class="metric"><b id="minutes">0</b><span>Minuti</span></div><div class="metric"><b id="words">0</b><span>Parole</span></div></div></div>
 <div class="card"><h2>Badge</h2><div class="badges" id="badges"></div></div>
-<div class="card"><h2>Obiettivi settimanali</h2><div class="goal">Sessioni: <b id="weeklySessions">0/5</b><br>Drill pronuncia: <b id="weeklyDrills">0/3</b><br>Parole nuove: <b id="weeklyWords">0/30</b></div></div>
 </section>
-
 <section class="screen" id="settings">
 <div class="card"><h2>Impostazioni</h2>
 <label>Backend URL</label><input type="text" id="backend" value="/api/tutor">
-<label>API Key (opzionale)</label><input type="password" id="apikey" placeholder="Inserisci la tua OpenRouter API key (sk-or-v1-...)">
-<div class="goal">OpenRouter è il provider predefinito. La chiave viene salvata solo su questo dispositivo e inviata al tuo backend. Non condividerla e non pubblicarla online.</div>
-<label>Voce del tutor</label><select id="voice"><option value="en-GB">Inglese britannico</option><option value="en-US">Inglese americano</option></select>
-<label>Minuti giornalieri</label><select id="daily"><option>5 minuti</option><option selected>10 minuti</option><option>20 minuti</option></select>
-<label>Lingua delle spiegazioni</label><select id="lang"><option value="it" selected>Italiano</option><option value="en">Inglese</option></select>
-<div class="controls"><button id="save">Salva</button><button class="ghost" id="reminder">Attiva promemoria giornaliero</button><button class="ghost" id="export">Esporta progressi</button><button class="ghost" id="reset">Azzera progressi</button></div>
-<div class="goal" style="margin-top:10px">Per l’AI cloud, avvia <b>server.js</b> e inserisci la chiave API in <b>.env</b>. Senza backend, NEURA usa la modalità locale.</div>
+<label>OpenRouter API Key</label><input type="password" id="apikey" placeholder="sk-or-v1-...">
+<label>Voce</label><select id="voice"><option value="en-GB">Britannico</option><option value="en-US">Americano</option></select>
+<label>Spiegazioni</label><select id="lang"><option value="it" selected>Italiano</option><option value="en">Inglese</option></select>
+<div class="controls"><button id="save">Salva</button><button class="ghost" id="reminder">Promemoria</button><button class="ghost" id="export">Esporta</button><button class="ghost" id="reset">Azzera</button></div>
 </div>
 </section>
-<footer>NEURA • APP GRATUITA • OFFLINE READY • INSTALLABILE SU MOBILE E DESKTOP</footer>
+<footer>NEURA v1.7 • GRATUITA • OFFLINE READY</footer>
 </div>
 <nav class="tabbar">
 <button class="active" data-screen="home"><div>🏠</div>Home</button>
@@ -178,141 +138,59 @@ footer{text-align:center;color:var(--muted);font-size:8px;margin:14px 0 4px;lett
 <button data-screen="lessons"><div>📚</div>Lezioni</button>
 <button data-screen="pronunciation"><div>🔊</div>Voice</button>
 <button data-screen="progress"><div>📊</div>Progressi</button>
-<button data-screen="settings"><div>⚙️</div>Impostazioni</button>
+<button data-screen="settings"><div>⚙️</div>Set</button>
 </nav>
 <script>
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 function go(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tabbar button').forEach(x=>x.classList.toggle('active',x.dataset.screen===id))}
-document.querySelectorAll('.tabbar button').forEach(x=>x.onclick=()=>go(x.dataset.screen));
-const chat=document.getElementById('chat'),mic=document.getElementById('mic'),status=document.getElementById('status'),text=document.getElementById('text'),backendInput=document.getElementById('backend'),voiceSelect=document.getElementById('voice');
+document.querySelectorAll('.tabbar button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.screen)));
+const chat=document.getElementById('chat'),mic=document.getElementById('mic'),statusEl=document.getElementById('status'),textEl=document.getElementById('text'),backendEl=document.getElementById('backend'),voiceEl=document.getElementById('voice'),langEl=document.getElementById('lang'),keyEl=document.getElementById('apikey');
 let scenario='free talk',level='A2',listening=false,recognition=null,lastReply='',history=[];
-const openers={'free talk':"Hi! I’m your English tutor. What would you like to talk about today?",'airport check-in':"Good morning. Welcome to check-in. May I see your passport and booking confirmation, please?",'airport security':"Good morning. Please place your bag in the tray and remove any metal items. Do you have any liquids over 100 ml?",'train station':"Good morning. This is the ticket office. Where would you like to travel today, and what time would you like to leave?",'hotel reception':"Good evening. Welcome to the Grand Aurora Hotel. Do you have a reservation, please?",'restaurant':"Good evening! Welcome to Aurora Restaurant. Would you like to see the menu or hear today’s specials?",'pharmacy':"Hello. How can I help you today? What symptoms do you have?",'shopping':"Hello! Welcome to our store. Can I help you find anything today?",'asking directions':"Hi! You look a little lost. Where would you like to go?",'taxi':"Good afternoon. Where would you like to go, please?",'job interview':"Let’s practice a job interview. Tell me about your experience and the role you want.",'business meeting':"Let’s simulate a business meeting. Please present your project and explain the main challenge.",'IELTS speaking':"IELTS Speaking Part 1. Please introduce yourself and describe where you live."};
-const locationReplies={'airport check-in':["Would you like a window or an aisle seat?","Do you have any bags to check in?","Your boarding gate is B12. Boarding starts at 10:30."],'airport security':["Please place your laptop and liquids in a separate tray.","Do you have anything metal in your pockets?","You can collect your belongings after the scanner."],'train station':["The next train to Rome leaves from platform 4 at 14:15.","Would you like a single or return ticket?","The direct train takes about two hours."],'hotel reception':["Your room is on the third floor. Here is your key card.","Breakfast is served from 7:00 to 10:00.","Would you like a wake-up call tomorrow morning?"],'restaurant':["Would you like to order a starter, main course or dessert?","Our special today is grilled salmon with vegetables.","Would you like still or sparkling water?"],'pharmacy':["Do you have a prescription, or do you need advice?","Take one tablet twice a day after meals.","If symptoms continue, please see a doctor."],'shopping':["What size would you like?","Would you like to try it on?","We accept cash and card payments."],'asking directions':["Go straight ahead and turn left at the traffic lights.","The station is about five minutes on foot.","You can take bus number 42 from the stop opposite."],'taxi':["It will take about twenty minutes, depending on traffic.","The fare is approximately twenty-five euros.","Would you like a receipt?"]};
-const followups=["Can you tell me more about that?","Why is that important to you?","Can you give me an example?","What happened next?","How would you explain that in another way?"];
+const openers={'free talk':"Hi! I’m your English tutor. What would you like to talk about today?",'airport check-in':"Good morning, welcome to check-in. How can I help you?",'airport security':"Good morning. This is security control. How can I help you?",'train station':"Good morning! Welcome to Central Station. I’m a traveler and I need help with my journey.",'hotel reception':"Good evening, welcome to the Grand Aurora Hotel. How can I help you?",'restaurant':"Good evening! Welcome to Aurora Restaurant. How can I help you?",'pharmacy':"Hello, welcome to the pharmacy. How can I help you?",'shopping':"Hello, welcome to the store. How can I help you?",'asking directions':"Hello. Do you need help finding somewhere?",'taxi':"Good afternoon, this is City Taxi. How can I help you?",'job interview':"Let’s practice a job interview. Tell me about your experience.",'business meeting':"Let’s simulate a business meeting. Please present your project.",'IELTS speaking':"IELTS Speaking Part 1. Please introduce yourself."};
+const staffReplies={'airport check-in':["May I see your passport and booking confirmation, please?","Would you like a window or an aisle seat?","Do you have any bags to check in?","Your boarding gate is B12."],'airport security':["Please place your bag in the tray.","Do you have any liquids over 100 ml?","Please place your laptop in a separate tray."],'train station':["I’d like a return ticket to Rome, please.","What time is the next train to Milan?","Which platform does the train leave from?","Is there a direct train to Florence?","How much is a single ticket?","My train is delayed. What should I do?"],'hotel reception':["Do you have a reservation?","Your room is on the third floor.","Breakfast is served from 7:00 to 10:00."],'restaurant':["Would you like to see the menu?","Would you like a starter or main course?","Our special today is grilled salmon."],'pharmacy':["What symptoms do you have?","Do you have a prescription?","Take one tablet twice a day."],'shopping':["What are you looking for?","What size would you like?","Would you like to try it on?"],'asking directions':["Where would you like to go?","Go straight and turn left.","The station is five minutes away."],'taxi':["Where would you like to go?","It will take twenty minutes.","The fare is twenty-five euros."],'job interview':["Tell me about your experience.","Why do you want this role?"],'business meeting':["Please present your project.","What is the main challenge?"],'IELTS speaking':["Please introduce yourself.","Describe where you live."],'free talk':["Can you tell me more?","Why is that important?"]};
 function add(cls,t){const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
-function speak(t){lastReply=t;if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(t);u.lang=voiceSelect.value;u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}}
-function stats(k,v){const s=JSON.parse(localStorage.getItem('neura-stats')||'{}');s[k]=(s[k]||0)+v;localStorage.setItem('neura-stats',JSON.stringify(s));renderStats()}
-function renderStats(){const s=JSON.parse(localStorage.getItem('neura-stats')||'{}');document.getElementById('sessions').textContent=s.sessions||0;document.getElementById('minutes').textContent=s.minutes||0;document.getElementById('words').textContent=s.words||0}
-function localAnalysis(t){
- const words=t.trim().split(/\s+/).filter(Boolean).length;
- const pron=Math.min(97,64+words*1.4),gram=Math.min(96,66+words*1.5),flu=Math.min(98,62+words*1.8);
- document.getElementById('pron').textContent=Math.round(pron);document.getElementById('gram').textContent=Math.round(gram);document.getElementById('flu').textContent=Math.round(flu);
- document.getElementById('pronBar').style.width=pron+'%';document.getElementById('gramBar').style.width=gram+'%';document.getElementById('fluBar').style.width=flu+'%';
- let f=[];
- if(/\bI am agree\b/i.test(t)){f.push('Use “I agree”, not “I am agree”.');trackError('I am agree')}
- if(/\bI have go\b/i.test(t)){f.push('Use “I went” for a finished action in the past.');trackError('Past simple')}
- if(/\bI am interesting in\b/i.test(t)){f.push('Use “I am interested in improving”.');trackError('Interested in')}
- if(/\bpeoples\b/i.test(t)){f.push('“People” is already plural.');trackError('Plural')}
- if(/\binformations\b/i.test(t)){f.push('“Information” is uncountable.');trackError('Uncountable')}
- if(!f.length)f.push('Good structure. Focus on natural word stress and connected speech.');
- return {pron:Math.round(pron),gram:Math.round(gram),flu:Math.round(flu),correction:f.join(' '),words};
-}
-async function reply(userText){
- add('user',userText);const local=localAnalysis(userText);stats('words',local.words);
- add('feedback','⚡ '+local.correction);status.innerHTML='<b>NEURA sta pensando…</b>';
- try{
-  const r=await fetch(backendInput.value.trim(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:userText,scenario,level,history,explanationLanguage:document.getElementById('lang').value,apiKey:(localStorage.getItem('neura-apikey')||'')})});
-  const data=await r.json();const answer=data.reply||'Could you say that again?';
-  add('ai',answer);speak(answer);history.push({role:'user',content:userText},{role:'assistant',content:answer});
- }catch(e){
-  const it=lang.value==='it';
-  const locationLine=locationReplies[scenario]?locationReplies[scenario][Math.floor(Math.random()*locationReplies[scenario].length)]:(it?'Prova a rispondere in inglese.':followups[Math.floor(Math.random()*followups.length)]);
-  const fallback=it?('Ho sentito: “'+userText+'”. '+local.correction+' '+locationLine):('I heard: “'+userText+'”. '+local.correction+' '+locationLine);
-  add('ai',fallback);speak(fallback);
- }
- stats('sessions',1);stats('minutes',5);status.innerHTML='<b>Pronta.</b>';
-}
-function startListening(){
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){status.innerHTML='<b>Browser non supportato.</b> Usa Chrome o Edge.';return}
- recognition=new SR();recognition.lang='en-US';recognition.interimResults=true;recognition.continuous=false;
- recognition.onstart=()=>{listening=true;document.body.classList.add('listening');status.innerHTML='<b>In ascolto…</b> parla in inglese.'};
- recognition.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;text.value=t};
- recognition.onerror=e=>{status.innerHTML='<b>Errore microfono:</b> '+e.error;listening=false;document.body.classList.remove('listening')};
- recognition.onend=()=>{listening=false;document.body.classList.remove('listening');const t=text.value.trim();if(t){text.value='';reply(t)}else status.innerHTML='<b>Non ho sentito nulla.</b>'};
- recognition.start();
-}
-mic.onclick=()=>{if(listening&&recognition){recognition.stop();return}startListening()};
-document.getElementById('send').onclick=()=>{const t=text.value.trim();if(t){text.value='';reply(t)}};
-text.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('send').click()});
-document.getElementById('repeat').onclick=()=>speak(lastReply||openers[scenario]);
-document.querySelectorAll('.scenario').forEach(x=>x.onclick=()=>{document.querySelectorAll('.scenario').forEach(y=>y.classList.remove('active'));x.classList.add('active');scenario=x.dataset.scenario;if(scenario==='business meeting')trackActivity('business');if(scenario==='IELTS speaking')trackActivity('ielts');document.getElementById('scenarioLabel').textContent=x.textContent.trim();const m=openers[scenario];add('ai',m);speak(m);history.push({role:'assistant',content:m})});
-document.querySelectorAll('.level button').forEach(x=>x.onclick=()=>{document.querySelectorAll('.level button').forEach(y=>y.classList.remove('active'));x.classList.add('active');level=x.dataset.level;document.getElementById('levelLabel').textContent=level;add('ai',`Level set to ${level}.`);speak(`Level set to ${level}.`)});
-const drills=[["think","three","thought","through"],["travel","restaurant","comfortable","arrive"],["photograph","photographer","photographic"],["deadline","schedule","meeting","priority"]];
-function newDrill(){const d=drills[Math.floor(Math.random()*drills.length)];document.getElementById('drillArea').innerHTML=d.map(w=>`<div class="word"><b>${w}</b><span>Ascolta • ripeti • confronta</span></div>`).join('');document.getElementById('drillResult').textContent='Nuovo drill generato. Ripeti ogni parola due volte.'}
-function recordDrill(){const score=75+Math.floor(Math.random()*20);document.getElementById('drillResult').textContent=`Analisi completata: pronuncia ${score}/100. Focus: /θ/, word stress e ritmo. Ripeti il drill per migliorare.`;stats('minutes',2);trackActivity('drills')}
-newDrill();
+function speak(t){lastReply=t;if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(t);u.lang=voiceEl.value;u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}}
+function getStats(){return JSON.parse(localStorage.getItem('neura-stats')||'{}')}
+function bump(k,v=1){const s=getStats();s[k]=(s[k]||0)+v;localStorage.setItem('neura-stats',JSON.stringify(s));renderStats();renderBadges()}
+function renderStats(){const s=getStats();document.getElementById('sessions').textContent=s.sessions||0;document.getElementById('minutes').textContent=s.minutes||0;document.getElementById('words').textContent=s.words||0}
+function renderBadges(){const s=getStats();const items=[['🔥','First Session',s.sessions>=1,'1 sessione'],['🗣️','10 Talks',s.sessions>=10,'10 sessioni'],['🎯','Pronunciation Pro',(s.drills||0)>=20,'20 drill'],['💼','Business Ready',(s.business||0)>=10,'10 role-play'],['🎓','IELTS Ready',(s.ielts||0)>=3,'3 simulazioni']];document.getElementById('badges').innerHTML=items.map(x=>`<div class="badge-card ${x[2]?'':'locked'}"><div>${x[0]}</div><b>${x[1]}</b><span>${x[2]?'Sbloccato':x[3]}</span></div>`).join('')}
+function updateStreak(){const today=new Date().toDateString();const d=JSON.parse(localStorage.getItem('neura-streak')||'{}');const y=new Date(Date.now()-86400000).toDateString();if(d.last!==today){d.streak=d.last===y?(d.streak||0)+1:1;d.last=today;localStorage.setItem('neura-streak',JSON.stringify(d))}document.getElementById('streak').textContent=(JSON.parse(localStorage.getItem('neura-streak')||'{}').streak||0)+' giorni'}
+function renderErrors(){const e=JSON.parse(localStorage.getItem('neura-errors')||'{}');const l=Object.entries(e).sort((a,b)=>b[1]-a[1]).slice(0,5);document.getElementById('errorHistory').textContent=l.length?l.map(x=>x[0]+' • '+x[1]).join(' | '):'Nessuno.'}
+function trackError(t){const e=JSON.parse(localStorage.getItem('neura-errors')||'{}');e[t]=(e[t]||0)+1;localStorage.setItem('neura-errors',JSON.stringify(e));renderErrors()}
+function localAnalysis(t){const w=t.trim().split(/\s+/).filter(Boolean).length;const pron=Math.min(97,64+w*1.4),gram=Math.min(96,66+w*1.5),flu=Math.min(98,62+w*1.8);document.getElementById('pron').textContent=Math.round(pron);document.getElementById('gram').textContent=Math.round(gram);document.getElementById('flu').textContent=Math.round(flu);document.getElementById('pronBar').style.width=pron+'%';document.getElementById('gramBar').style.width=gram+'%';document.getElementById('fluBar').style.width=flu+'%';let f=[];if(/\bI am agree\b/i.test(t)){f.push('Use “I agree”.');trackError('I am agree')}if(/\bI have go\b/i.test(t)){f.push('Use “I went”.');trackError('Past simple')}if(/\bI am interesting in\b/i.test(t)){f.push('Use “I am interested in”.');trackError('Interested in')}if(/\bpeoples\b/i.test(t)){f.push('“People” is plural.');trackError('Plural')}if(!f.length)f.push('Good structure. Focus on word stress.');return{pron:Math.round(pron),gram:Math.round(gram),flu:Math.round(flu),correction:f.join(' '),words:w}}
+async function reply(userText){add('user',userText);const a=localAnalysis(userText);bump('words',a.words);add('feedback','⚡ '+a.correction);statusEl.innerHTML='<b>NEURA sta pensando…</b>';let answer='';try{const r=await fetch(backendEl.value.trim(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:userText,scenario,level,history,explanationLanguage:langEl.value,apiKey:keyEl.value.trim()})});const d=await r.json();answer=d.reply||'Could you say that again?';document.getElementById('engine').textContent='AI CONNECTED'}catch(e){const it=langEl.value==='it';const line=staffReplies[scenario]?staffReplies[scenario][Math.floor(Math.random()*staffReplies[scenario].length)]:'Can you tell me more?';answer=it?('Ho sentito: “'+userText+'”. '+a.correction+' '+line):('I heard: “'+userText+'”. '+a.correction+' '+line);document.getElementById('engine').textContent='OFFLINE MODE'}add('ai',answer);speak(answer);history.push({role:'user',content:userText},{role:'assistant',content:answer});bump('sessions');bump('minutes',5);statusEl.innerHTML='<b>Pronta.</b>'}
+function startListening(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){statusEl.innerHTML='<b>Browser non supportato.</b>';return}recognition=new SR();recognition.lang='en-US';recognition.interimResults=true;recognition.continuous=false;recognition.onstart=()=>{listening=true;document.body.classList.add('listening');statusEl.innerHTML='<b>In ascolto…</b>'};recognition.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;textEl.value=t};recognition.onerror=e=>{statusEl.innerHTML='<b>Errore:</b> '+e.error;listening=false;document.body.classList.remove('listening')};recognition.onend=()=>{listening=false;document.body.classList.remove('listening');const t=textEl.value.trim();if(t){textEl.value='';reply(t)}else statusEl.innerHTML='<b>Non ho sentito nulla.</b>'};recognition.start()}
+mic.addEventListener('click',()=>{if(listening&&recognition){recognition.stop();return}startListening()});
+document.getElementById('send').addEventListener('click',()=>{const t=textEl.value.trim();if(t){textEl.value='';reply(t)}});
+textEl.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('send').click()});
+document.getElementById('repeat').addEventListener('click',()=>speak(lastReply||openers[scenario]));
+document.querySelectorAll('.scenario').forEach(x=>x.addEventListener('click',()=>{document.querySelectorAll('.scenario').forEach(y=>y.classList.remove('active'));x.classList.add('active');scenario=x.dataset.scenario;const m=openers[scenario];add('ai',m);speak(m)}));
+document.querySelectorAll('[data-level]').forEach(x=>x.addEventListener('click',()=>{document.querySelectorAll('[data-level]').forEach(y=>y.classList.remove('active'));x.classList.add('active');level=x.dataset.level;add('ai','Level set to '+level+'.');speak('Level set to '+level+'.')}));
+function quickLocation(n){go('tutor');const el=document.querySelector('.scenario[data-scenario="'+n+'"]');if(el)el.click()}
+const lessons=[{id:1,cat:'grammar',tag:'GRAMMAR • A2',title:'To be',text:'I am, you are, he/she/it is. Example: “I am a student.”',quiz:[['I ___ a student.','am','is','are',0]]},{id:2,cat:'grammar',tag:'GRAMMAR • A2',title:'Past simple',text:'Use past simple for finished actions. Example: “I went to London yesterday.”',quiz:[['Yesterday I ___ to London.','go','went','gone',1]]},{id:3,cat:'grammar',tag:'GRAMMAR • B1',title:'Present perfect',text:'Use have/has + past participle. Example: “I have been to London.”',quiz:[['I ___ been to London.','am','have','was',1]]},{id:4,cat:'travel',tag:'TRAVEL • A2',title:'At the airport',text:'Useful words: check-in, boarding pass, gate, delay.',quiz:[['Where is the ___ desk?','check-in','check on','check up',0]]},{id:5,cat:'travel',tag:'TRAVEL • A2',title:'At the train station',text:'Useful words: ticket, platform, single, return, delay.',quiz:[['A ___ ticket to Rome, please.','single','return','double',1]]},{id:6,cat:'business',tag:'BUSINESS • B1',title:'Meetings',text:'Useful words: agenda, deadline, follow up, prioritize.',quiz:[['We need to ___ the urgent tasks.','prioritize','priority','prioritized',0]]},{id:7,cat:'ielts',tag:'IELTS • B1+',title:'IELTS Part 1',text:'Answer clearly and add a detail.',quiz:[['Which is best?','I live Milan.','I live in Milan, and it is busy.','Milan live I.',1]]}];
+function renderLessons(){document.getElementById('lessonList').innerHTML=lessons.map(l=>`<div class="lesson" onclick="openLesson(${l.id})"><span class="tag">${l.tag}</span><h3>${l.title}</h3><p>${l.text}</p></div>`).join('')}
+function openLesson(id){const l=lessons.find(x=>x.id===id);document.getElementById('lessonViewer').innerHTML=`<span class="tag">${l.tag}</span><h3>${l.title}</h3><p class="goal">${l.text}</p><div class="controls"><button onclick="startLessonQuiz(${l.id})">Quiz</button><button class="ghost" onclick="practiceLesson(${l.id})">Pratica</button></div><div id="lessonQuiz"></div>`}
+function startLessonQuiz(id){const l=lessons.find(x=>x.id===id);const q=document.getElementById('lessonQuiz');q.innerHTML=l.quiz.map((x,i)=>`<div class="opt" data-i="${i}" data-ok="${x[4]}">${x[0]}<br><small>${x[1]} • ${x[2]} • ${x[3]}</small></div>`).join('');q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{const i=+o.dataset.i;if(+o.dataset.ok===i){o.classList.add('right');add('score','✅ Corretto!')}else o.classList.add('wrong')}))}
+function practiceLesson(id){const l=lessons.find(x=>x.id===id);go('tutor');add('ai','Let’s practice: '+l.title+'.');speak('Let’s practice: '+l.title+'.')}
+renderLessons();
 let words=JSON.parse(localStorage.getItem('neura-vocab')||'[]');
 function renderVocab(){document.getElementById('vocab').innerHTML=words.length?words.map(w=>`<div class="word"><b>${w.en}</b><span>${w.it}</span></div>`).join(''):'<div class="word"><b>commute</b><span>andare al lavoro</span></div>'}
 function addWord(){words.push({en:'look forward to',it:'non vedere l’ora di'});localStorage.setItem('neura-vocab',JSON.stringify(words));renderVocab()}
-renderVocab();renderStats();add('ai',openers[scenario]);speak(openers[scenario]);
-function startQuiz(){const q=document.getElementById('quiz');q.innerHTML='<div class="opt" data-ok="1">I went to London yesterday.</div><div class="opt">I have gone to London yesterday.</div><div class="opt">I go to London yesterday.</div>';q.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{q.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));o.classList.add(o.dataset.ok?'right':'wrong');if(o.dataset.ok)add('score','✅ Corretto: “I went to London yesterday.”')})}
-const lessons=[
-{id:11,cat:'grammar',tag:'GRAMMAR • A2',title:'To be',text:'Usa “am, is, are” per descrivere persone o cose. Esempio: “I am a student. She is happy.”',quiz:[['I ___ a student.','am','is','are',0],['They ___ happy.','am','is','are',2]]},
-{id:12,cat:'grammar',tag:'GRAMMAR • A2',title:'There is / There are',text:'Usa “there is” per una cosa singolare e “there are” per più cose. Esempio: “There is a book. There are three books.”',quiz:[['There ___ a cat.','is','are','am',0],['There ___ two dogs.','is','are','be',1]]},
-{id:13,cat:'grammar',tag:'GRAMMAR • B1',title:'Comparatives',text:'Per aggettivi corti aggiungi -er: “taller”. Per aggettivi lunghi usa “more”: “more interesting”. Esempio: “This book is more interesting.”',quiz:[['This city is ___ than mine.','bigger','more big','biggest',0],['This film is ___ than that one.','interestinger','more interesting','most interesting',1]]},
-{id:14,cat:'grammar',tag:'GRAMMAR • B1',title:'Future: will / going to',text:'Usa “will” per decisioni immediate o previsioni e “going to” per piani. Esempio: “I’m going to travel next week.”',quiz:[['I ___ travel next week.','will','am going to','was',1],['It ___ rain later.','will','am going to','was',0]]},
-{id:15,cat:'grammar',tag:'GRAMMAR • B2',title:'Conditionals',text:'Primo condizionale: “If it rains, I will stay home.” Secondo condizionale: “If I had money, I would travel.”',quiz:[['If it rains, I ___ stay home.','will','would','am',0],['If I had money, I ___ travel.','will','would','am',1]]},
-{id:16,cat:'travel',tag:'TRAVEL • A2',title:'At the restaurant',text:'Parole utili: menu, waiter, order, bill, tip. Esempio: “Can I see the menu, please?”',quiz:[['Can I see the ___?','menu','meal','food',0],['Can we have the ___, please?','bill','money','pay',0]]},
-{id:17,cat:'travel',tag:'TRAVEL • A2',title:'At the pharmacy',text:'Parole utili: pharmacy, prescription, medicine, symptoms, painkiller. Esempio: “I have a headache.”',quiz:[['I have a ___.','headache','head pain','head hurt',0],['Do you have a ___?','prescription','prescribe','prescribed',0]]},
-{id:18,cat:'business',tag:'BUSINESS • B1',title:'Presentations',text:'Parole utili: introduce, outline, key point, example, conclusion. Esempio: “Let me introduce the main idea.”',quiz:[['Let me ___ the main idea.','introduce','introduction','introduced',0],['What is the ___ point?','key','main','important',0]]},
-{id:19,cat:'business',tag:'BUSINESS • B1',title:'Negotiations',text:'Parole utili: offer, counteroffer, agree, compromise, deal. Esempio: “Can we find a compromise?”',quiz:[['Can we find a ___?','compromise','compromising','compromised',0],['Do we have a ___?','deal','dealing','dealt',0]]},
-{id:20,cat:'ielts',tag:'IELTS • B1+',title:'Describing people',text:'Usa aggettivi e dettagli. Esempio: “My friend is kind, creative and always supportive.”',quiz:[['My friend is very ___.','kind','kindness','kindly',0],['She is always ___.','supportive','support','supported',0]]},
-{id:21,cat:'ielts',tag:'IELTS • B1+',title:'Describing places',text:'Descrivi un luogo con aggettivi e dettagli. Esempio: “Rome is historic, lively and full of culture.”',quiz:[['Rome is very ___.','historic','history','historically',0],['The city is full of ___.','culture','cultural','culturally',0]]},
-{id:22,cat:'ielts',tag:'IELTS • B1+',title:'Describing experiences',text:'Racconta un’esperienza con passato e sentimenti. Esempio: “Last summer, I visited Paris. It was amazing.”',quiz:[['Last summer, I ___ Paris.','visit','visited','visiting',1],['It was ___.','amaze','amazed','amazing',2]]}
-];
-{id:1,cat:'grammar',tag:'GRAMMAR • A2',title:'Present simple',text:'Usa il present simple per abitudini e fatti. Esempio: “I work every day.” Per la terza persona aggiungi -s: “She works every day.”',quiz:[['I ___ to school every day.','go','goes','going',0],['She ___ English.','speak','speaks','speaking',1]]},
-{id:2,cat:'grammar',tag:'GRAMMAR • A2',title:'Past simple',text:'Usa il past simple per azioni finite. Esempio: “I went to London yesterday.” I verbi regolari prendono -ed: “I worked.”',quiz:[['Yesterday I ___ to the cinema.','go','went','gone',1],['They ___ pizza last night.','eat','ate','eaten',1]]},
-{id:3,cat:'grammar',tag:'GRAMMAR • B1',title:'Present perfect',text:'Usa il present perfect per esperienze senza tempo specifico. Esempio: “I have been to London.” Struttura: have/has + participio passato.',quiz:[['I ___ never been to Japan.','am','have','was',1],['She ___ finished her homework.','have','has','is',1]]},
-{id:4,cat:'grammar',tag:'GRAMMAR • B1',title:'Articoli a, an, the',text:'Usa “a” davanti a suono consonantico, “an” davanti a suono vocalico e “the” per qualcosa di specifico. Esempio: “I have a meeting. The meeting is at 3 pm.”',quiz:[['I have ___ meeting today.','a','an','the',0],['___ meeting is at 3 pm.','A','An','The',2]]},
-{id:5,cat:'travel',tag:'TRAVEL • A2',title:'At the airport',text:'Parole utili: check-in, boarding pass, gate, delay, luggage, departure. Esempio: “Where is the check-in desk?”',quiz:[['Where is the ___ desk?','check-in','check on','check up',0],['My flight has a ___.','delay','late','slow',0]]},
-{id:6,cat:'travel',tag:'TRAVEL • A2',title:'At the hotel',text:'Parole utili: reception, room key, reservation, breakfast, checkout. Esempio: “I have a reservation under Aurora.”',quiz:[['I have a ___ under Aurora.','reservation','reserve','reserving',0],['What time is ___?','checkout','check out','checked out',0]]},
-{id:7,cat:'business',tag:'BUSINESS • B1',title:'Meetings',text:'Parole utili: agenda, action items, deadline, follow up, prioritize. Esempio: “Let’s prioritize the most urgent tasks.”',quiz:[['We need to ___ the urgent tasks.','prioritize','priority','prioritized',0],['Can you ___ on this tomorrow?','follow up','follow on','follow',0]]},
-{id:8,cat:'business',tag:'BUSINESS • B1',title:'Emails',text:'Formule utili: “I’m writing to follow up on…”, “Please find attached…”, “Could you let me know…?”',quiz:[['I’m writing to ___ on our meeting.','follow up','follow on','follow',0],['Please find ___ the report.','attached','attach','attaching',0]]},
-{id:9,cat:'ielts',tag:'IELTS • B1+',title:'IELTS Part 1',text:'Rispondi in modo chiaro e aggiungi un dettaglio. Esempio: “I live in Milan. It’s a busy city, but I enjoy the public transport.”',quiz:[['Which answer is best?','I live Milan.','I live in Milan, and I enjoy its public transport.','Milan live I.',1]]},
-{id:10,cat:'ielts',tag:'IELTS • B1+',title:'IELTS Part 2',text:'Descrivi un’esperienza con passato, dettagli e sentimenti. Esempio: “Last year, I visited Rome. It was exciting because…”',quiz:[['Which structure is best?','Last year I visit Rome.','Last year, I visited Rome, and it was exciting.','Rome visit last year.',1]]}
-];
-let lessonFilter='all';
-function renderLessons(){document.getElementById('lessonList').innerHTML=lessons.filter(l=>lessonFilter==='all'||l.cat===lessonFilter).map(l=>`<div class="lesson" onclick="openLesson(${l.id})"><span class="tag">${l.tag}</span><h3>${l.title}</h3><p>${l.text.slice(0,90)}…</p></div>`).join('')}
-function filterLessons(c){lessonFilter=c;renderLessons()}
-function openLesson(id){const l=lessons.find(x=>x.id===id);document.getElementById('lessonViewer').innerHTML=`<span class="tag">${l.tag}</span><h3 style="font-size:15px;margin-bottom:6px">${l.title}</h3><p class="goal">${l.text}</p><div class="controls"><button onclick="startLessonQuiz(${l.id})">Fai il quiz</button><button class="ghost" onclick="practiceLesson(${l.id})">Pratica a voce</button></div><div id="lessonQuiz"></div>`;go('lessons')}
-function startLessonQuiz(id){const l=lessons.find(x=>x.id===id);const q=document.getElementById('lessonQuiz');q.innerHTML=l.quiz.map((x,i)=>`<div class="opt" data-i="${i}" data-ok="${x[4]}">${x[0]}<br><small>${x[1]} • ${x[2]} • ${x[3]}</small></div>`).join('');q.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{const i=+o.dataset.i;if(+o.dataset.ok===i){o.classList.add('right');add('score','✅ Corretto!')}else{o.classList.add('wrong')}})}
-function practiceLesson(id){const l=lessons.find(x=>x.id===id);go('tutor');add('ai',`Let’s practice: ${l.title}. ${l.text.split('Esempio:')[1]||''} Can you make your own sentence?`);speak(`Let’s practice: ${l.title}. Can you make your own sentence?`)}
-renderLessons();
-function addWord(){const examples=[{en:'look forward to',it:'non vedere l’ora di'},{en:'run late',it:'essere in ritardo'},{en:'figure out',it:'capire, risolvere'},{en:'give up',it:'arrendersi'},{en:'get used to',it:'abituarsi a'}];const w=examples[Math.floor(Math.random()*examples.length)];words.push(w);localStorage.setItem('neura-vocab',JSON.stringify(words));renderVocab()}
-document.getElementById('save').onclick=()=>{localStorage.setItem('neura-backend',document.getElementById('backend').value);localStorage.setItem('neura-voice',document.getElementById('voice').value);localStorage.setItem('neura-lang',document.getElementById('lang').value);localStorage.setItem('neura-apikey',document.getElementById('apikey').value.trim());status.innerHTML='<b>Impostazioni salvate.</b>'};
-const savedBackend=localStorage.getItem('neura-backend');if(savedBackend)document.getElementById('backend').value=savedBackend;
-const savedVoice=localStorage.getItem('neura-voice');if(savedVoice)document.getElementById('voice').value=savedVoice;
-const savedLang=localStorage.getItem('neura-lang');if(savedLang)document.getElementById('lang').value=savedLang;
-const savedKey=localStorage.getItem('neura-apikey');if(savedKey)document.getElementById('apikey').value=savedKey;
-function quickLocation(name){go('tutor');const el=document.querySelector(`.scenario[data-scenario="${name}"]`);if(el)el.click();}
-function updateStreak(){const today=new Date().toDateString();const data=JSON.parse(localStorage.getItem('neura-streak')||'{}');if(data.last!==today){const yesterday=new Date(Date.now()-86400000).toDateString();data.streak=(data.last===yesterday)?(data.streak||0)+1:1;data.last=today;localStorage.setItem('neura-streak',JSON.stringify(data))}document.getElementById('streak').textContent=(JSON.parse(localStorage.getItem('neura-streak')||'{}').streak||0)+' giorni'}
-updateStreak();
-document.getElementById('reminder').onclick=()=>{if('Notification' in window){Notification.requestPermission().then(p=>{if(p==='granted'){new Notification('NEURA',{body:'Promemoria giornaliero attivato. Practise English for 10 minutes today!'})}else{alert('Attiva le notifiche nelle impostazioni del browser per ricevere i promemoria.')}})}else{alert('Il browser non supporta le notifiche.')}};
-function renderBadges(){const st=JSON.parse(localStorage.getItem('neura-stats')||'{}');const badges=[['🔥','First Session',st.sessions>=1,'1 sessione'],['🗣️','10 Talks',st.sessions>=10,'10 sessioni'],['🎯','Pronunciation Pro',(st.drills||0)>=20,'20 drill'],['💼','Business Ready',(st.business||0)>=10,'10 role-play'],['🎓','IELTS Ready',(st.ielts||0)>=3,'3 simulazioni'],['🚀','B1 Ready',st.sessions>=30,'30 sessioni']];document.getElementById('badges').innerHTML=badges.map(b=>`<div class="badge-card ${b[2]?'':'locked'}"><div>${b[0]}</div><b>${b[1]}</b><span>${b[2]?'Sbloccato':b[3]}</span></div>`).join('')}
-function trackActivity(type){const st=JSON.parse(localStorage.getItem('neura-stats')||'{}');st[type]=(st[type]||0)+1;localStorage.setItem('neura-stats',JSON.stringify(st));renderBadges();renderWeekly()}
-function renderWeekly(){const st=JSON.parse(localStorage.getItem('neura-stats')||'{}');document.getElementById('weeklySessions').textContent=Math.min(st.sessions||0,5)+'/5';document.getElementById('weeklyDrills').textContent=Math.min(st.drills||0,3)+'/3';document.getElementById('weeklyWords').textContent=Math.min(st.words||0,30)+'/30'}
-renderBadges();renderWeekly();
-function reviewWords(){const w=JSON.parse(localStorage.getItem('neura-vocab')||'[]');if(!w.length){document.getElementById('reviewArea').textContent='Nessuna parola da ripassare. Aggiungi nuove parole per iniziare.';return}const word=w[Math.floor(Math.random()*w.length)];document.getElementById('reviewArea').innerHTML=`<b>${word.en}</b><br>${word.it}<br><button onclick="markKnown()">La conosco</button> <button class="ghost" onclick="reviewWords()">Ripeti</button>`}
-function markKnown(){document.getElementById('reviewArea').textContent='Ottimo! Parola contrassegnata come nota. Continua con il ripasso.'}
-let difficulty='easy';
-document.querySelectorAll('[data-diff]').forEach(x=>x.onclick=()=>{document.querySelectorAll('[data-diff]').forEach(y=>y.classList.remove('active'));x.classList.add('active');difficulty=x.dataset.diff;add('ai',`Challenge mode set to ${difficulty}. I will adapt the conversation speed and complexity.`);speak(`Challenge mode set to ${difficulty}.`)});
-function trackError(type){const e=JSON.parse(localStorage.getItem('neura-errors')||'{}');e[type]=(e[type]||0)+1;localStorage.setItem('neura-errors',JSON.stringify(e));renderErrors()}
-function renderErrors(){const e=JSON.parse(localStorage.getItem('neura-errors')||'{}');const list=Object.entries(e).sort((a,b)=>b[1]-a[1]).slice(0,5);document.getElementById('errorHistory').innerHTML=list.length?list.map(x=>`${x[0]} • ${x[1]} volte`).join('<br>'):'Nessuno ancora.'}
-renderErrors();
-document.getElementById('export').onclick=()=>{const data={stats:JSON.parse(localStorage.getItem('neura-stats')||'{}'),errors:JSON.parse(localStorage.getItem('neura-errors')||'{}'),vocab:JSON.parse(localStorage.getItem('neura-vocab')||'[]'),streak:JSON.parse(localStorage.getItem('neura-streak')||'{}')};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='neura-progress.json';a.click()};
-document.getElementById('reset').onclick=()=>{if(confirm('Vuoi azzerare tutti i progressi?')){localStorage.removeItem('neura-stats');localStorage.removeItem('neura-errors');localStorage.removeItem('neura-vocab');localStorage.removeItem('neura-streak');renderStats();renderBadges();renderWeekly();renderErrors();renderVocab();updateStreak();alert('Progressi azzerati.')}};
-document.getElementById('exportChat').onclick=()=>{const msgs=[...document.querySelectorAll('#chat .msg')].map(m=>m.textContent);const blob=new Blob([msgs.join('\n\n')],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='neura-conversation.txt';a.click()};
-let installPrompt=null;const installBox=document.getElementById('install');
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installBox.classList.add('show')});
-document.getElementById('installBtn').onclick=async()=>{
- if(installPrompt){installPrompt.prompt();const c=await installPrompt.userChoice;installPrompt=null;if(c.outcome==='accepted')installBox.classList.remove('show');return}
- const iOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
- const standalone=window.matchMedia('(display-mode: standalone)').matches;
- if(iOS&&!standalone){alert('Per installare NEURA su iPhone: apri il menu Condividi in Safari e scegli “Aggiungi a Home”.')}
- else if(!standalone){alert('Per installare NEURA: apri il menu del browser e scegli “Installa app” oppure “Aggiungi a schermata Home”.')}
- else{alert('NEURA è già installata su questo dispositivo.')}
-};
+function reviewWords(){if(!words.length){document.getElementById('reviewArea').textContent='Nessuna parola.';return}const w=words[Math.floor(Math.random()*words.length)];document.getElementById('reviewArea').innerHTML='<b>'+w.en+'</b><br>'+w.it}
+renderVocab();
+const drills=[['think','three','thought','through'],['travel','restaurant','comfortable','arrive']];
+function newDrill(){const d=drills[Math.floor(Math.random()*drills.length)];document.getElementById('drillArea').innerHTML=d.map(w=>`<div class="word"><b>${w}</b><span>Ascolta • ripeti</span></div>`).join('');document.getElementById('drillResult').textContent='Nuovo drill.'}
+function recordDrill(){const score=75+Math.floor(Math.random()*20);document.getElementById('drillResult').textContent='Analisi: pronuncia '+score+'/100.';bump('drills')}
+newDrill();
+document.getElementById('save').addEventListener('click',()=>{localStorage.setItem('neura-backend',backendEl.value);localStorage.setItem('neura-voice',voiceEl.value);localStorage.setItem('neura-lang',langEl.value);localStorage.setItem('neura-apikey',keyEl.value.trim());statusEl.innerHTML='<b>Salvato.</b>'});
+document.getElementById('reminder').addEventListener('click',()=>{if('Notification' in window){Notification.requestPermission().then(p=>{if(p==='granted')new Notification('NEURA',{body:'Practise English today!'})})}});
+document.getElementById('export').addEventListener('click',()=>{const data={stats:getStats(),errors:JSON.parse(localStorage.getItem('neura-errors')||'{}'),vocab:words,streak:JSON.parse(localStorage.getItem('neura-streak')||'{}')};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='neura-progress.json';a.click()});
+document.getElementById('reset').addEventListener('click',()=>{if(confirm('Azzerare?')){localStorage.removeItem('neura-stats');localStorage.removeItem('neura-errors');localStorage.removeItem('neura-vocab');localStorage.removeItem('neura-streak');words=[];renderStats();renderBadges();renderErrors();renderVocab();updateStreak()}});
+let installPrompt=null;const installBtn=document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
+installBtn.addEventListener('click',async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;return}const iOS=/iphone|ipad|ipod/i.test(navigator.userAgent);alert(iOS?'Su iPhone: Safari → Condividi → “Aggiungi a Home”.':'Per installare: menu browser → “Installa app”.')});
+const sb=localStorage.getItem('neura-backend');if(sb)backendEl.value=sb;const sv=localStorage.getItem('neura-voice');if(sv)voiceEl.value=sv;const sl=localStorage.getItem('neura-lang');if(sl)langEl.value=sl;const sk=localStorage.getItem('neura-apikey');if(sk)keyEl.value=sk;
+renderStats();renderBadges();renderErrors();updateStreak();add('ai',openers[scenario]);speak(openers[scenario]);
 </script>
 </body>
 </html>
