@@ -1,0 +1,35 @@
+# NEURA · versioni
+- 22.3: Consiglio dell'allenatore a fine sessione (cosa è andato bene, su cosa lavorare, esercizio da 5 minuti); Tocca una parola nelle risposte di NEURA per vedere la traduzione nel contesto, ascoltarla e salvarla nel Ripasso; le frasi aggiunte con ➕ Ripasso ricevono la traduzione italiana in automatico
+- 22.2: Un solo file — npm run build crea dist/index.html con immagini, icone e manifest incorporati; immagini in WebP (da 950 a 280 KB); service worker opzionale
+- 22.1: Trappole italiano→inglese — trappola del giorno in Home, allenamento da 5, 46 falsi amici e calchi, errori nel Ripasso, categorie false_friend/calque nelle correzioni, NEURA dà occasioni per usare le parole sbagliate più spesso
+- 22.0: Nuova identità — carta e inchiostro con rosso pomodoro e verde basilico, inglese in serif e italiano in sans, correzioni a penna rossa, logo (N di nodi) e icone nuove, sfera vocale con onde, Home con le scene in primo piano e la settimana dentro l'obiettivo
+- 21.7: Ripasso (max 10 parole nuove al giorno, carte sbagliate in fondo alla coda, IT→EN dal livello 3), storage persistente e promemoria backup, server con compressione/cache/CSP, service worker corretto, toast senza innerHTML, summary valido
+- 21.6: Voce più reattiva — il TTS parte al primo pezzo senza aspettare gli altri (con ripiego sul telefono per il resto se un pezzo fallisce), prefetch della battuta successiva nei dialoghi di Ascolto
+- 21.5: Errori → lezioni → ripasso — categoria dell'errore in ogni correzione, "Da rinforzare" in Tu, lezione consigliata in Home, errori dei quiz nel Ripasso, max_tokens 600
+- 21.4: Ripetila con allineamento parola per parola (segnala la parola sbagliata), lezione completata solo con quiz finito o chat, punteggi quiz salvati, lezioni ordinate per livello, doppione "Dal medico" eliminato, dati ripuliti dopo l'importazione backup, versione unica (VERSION)
+- 21.3: Grammatica approfondita — +23 lezioni A1–C1 orientate agli errori tipici degli italofoni (continuous, modali, perfect vs past, relative, reported speech, wish, tags, cleft, mixed conditionals)
+- 21.2: Risposte più naturali (25–55 parole, meno schematiche); correzioni più rigorose con esempi nel prompt (Thanks you → Thank you)
+- 21.1: SRS approfondito — intervalli 1·2·4·7·14·30, fallimento soft (−1 livello), voti Ancora no / Bene / Facile, stats oggi/nuove/in corso/imparate, etichette stato sulle parole
+- 21: Errori in SRS (pulsante ➕ Ripasso sulle correzioni), memoria conversazione più lunga + fatti personali, velocità voce impostabile, timeline progressi 7 giorni in Tu, 10 nuove lezioni, empty state e messaggi offline migliorati, cache TTS più pulita
+- 20: livello Groq dalla v12 — voce naturale e riconoscimento Whisper tramite il worker (ripiego automatico sul telefono), Ripetila con “ho sentito”, dialoghi di Ascolto a due voci, impostazioni Voce e microfono, motore mostrato in Tu
+- 19.2: UX fine — toast animati, accessibilità (aria/live), micro-copy più chiara
+- 19.1: Fix Ascolto (handler eventi), cache SW aggiornata, package 19.1
+- 19: Ascolto & Continuità (Step 4) — dialoghi con comprensione, streak reale, obiettivo 5/10/20, export parole leggibile
+- 18: Conversazione & Storico (Step 3) — repeat() con ordine e forme simili, toast missioni complete, storico sessioni in Tu
+- 17: Esercizi nelle lezioni (Step 2) — quiz con opzioni randomizzate e feedback, mini-regole contrastive, drill vocale attivo
+- 16: Vocabolario SRS (Step 1 roadmap) — flashcard fronte/retro con intervalli 1-3-7, +Salva nelle lezioni con traduzione reale, modifica parole, badge unificato
+- 15: corsia veloce del worker, nuovo tentativo automatico, errore di timeout distinto
+- 14: pagina Lezioni come da mockup, nuove foto
+- 13: nuova pagina Lezioni con card fotografiche per categoria e barra di avanzamento
+- 12: nuova grafica homepage e chat con card fotografiche, avatar Neura, chip rapidi, sfera vocale viola
+- 11: risposte più leggere, tempo di risposta visibile
+- 10: scheda Tu vuota, riparazione dei dati salvati
+- 9: deploy su Render corretto
+- 8: installazione sul telefono
+- 7: nuova barra inferiore, Incolla token, parole cancellabili, due blocchi corretti
+- 6: ripresa della conversazione, backup dei progressi, storico versioni
+- 5: personaggio animato, scena inventata, obiettivo di oggi
+- 4: campo token con pulsante Salva, aggiornamenti senza vecchia cache
+- 3: resoconto, ripasso a intervalli, lezioni per argomento, scelta voce
+- 2: nuova grafica, missioni, Aiutami, Ripetila
+- 1: prima versione per GitHub Pages

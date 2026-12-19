@@ -1,13 +1,57 @@
-require('dotenv').config();
-const express=require('express'),cors=require('cors'),helmet=require('helmet'),rateLimit=require('express-rate-limit'),path=require('path'),{z}=require('zod'),OpenAI=require('openai');
-const app=express();app.set('trust proxy',1);app.use(helmet({contentSecurityPolicy:false}));app.use(cors({origin:process.env.ALLOWED_ORIGIN?process.env.ALLOWED_ORIGIN.split(','):true}));app.use(express.json({limit:'32kb'}));app.use(express.static(path.join(__dirname),{maxAge:'1h'}));
-const PORT=process.env.PORT||3001,MODEL=process.env.OPENROUTER_MODEL||'openai/gpt-4o-mini';const ALLOWED_MODELS=(process.env.OPENROUTER_ALLOWED_MODELS||MODEL).split(',').map(x=>x.trim());
-const client=process.env.OPENROUTER_API_KEY?new OpenAI({apiKey:process.env.OPENROUTER_API_KEY,baseURL:'https://openrouter.ai/api/v1',timeout:30000,maxRetries:1,defaultHeaders:{'HTTP-Referer':process.env.PUBLIC_URL||'http://localhost:'+PORT,'X-Title':'NEURA English Tutor'}}):null;
-const tutorRequest=z.object({message:z.string().trim().min(1).max(2000),scenario:z.string().trim().min(1).max(60).default('free talk'),level:z.enum(['A2','B1','B2','C1']).default('A2'),explanationLanguage:z.enum(['it','en']).default('it'),history:z.array(z.object({role:z.enum(['user','assistant']),content:z.string().max(2000)})).max(20).default([]),focus:z.object({lesson:z.string().max(300).optional(),errors:z.array(z.string().max(120)).max(8).optional(),vocabulary:z.array(z.string().max(80)).max(10).optional()}).default({})});
-const pronunciationRequest=z.object({target:z.array(z.string().trim().min(1).max(40)).min(1).max(8),transcript:z.string().trim().min(1).max(500),explanationLanguage:z.enum(['it','en']).default('it')});
-const limiter=rateLimit({windowMs:60*1000,max:20,standardHeaders:true,legacyHeaders:false,message:{error:'Troppe richieste. Riprova tra un minuto.',code:'RATE_LIMITED'}});
-app.get('/api/health',(req,res)=>res.json({ok:true,aiConfigured:Boolean(client),model:MODEL}));
-app.post('/api/tutor',limiter,async(req,res)=>{const parsed=tutorRequest.safeParse(req.body||{});if(!parsed.success)return res.status(400).json({error:'Dati della richiesta non validi.',code:'INVALID_REQUEST'});if(!client)return res.status(503).json({error:'AI non configurata: aggiungi OPENROUTER_API_KEY nel file .env.',code:'AI_NOT_CONFIGURED'});const {message,scenario,level,history,explanationLanguage,focus}=parsed.data;const role=scenario==='train station'?'The USER is the ticket-office operator. You are the traveler/customer: ask about tickets, platforms, times, delays and routes. Never answer as the operator.':'a warm English tutor for Italian speakers.';const system=['You are NEURA, '+role,'Student CEFR level: '+level+'. Scenario: '+scenario+'.',focus.lesson?'Current lesson focus: '+focus.lesson+'.':'',focus.errors?.length?'Frequent student errors to address when relevant: '+focus.errors.join('; ')+'.':'',focus.vocabulary?.length?'Recently saved vocabulary (use naturally, max two): '+focus.vocabulary.join(', ')+'.':'','Read the latest message in the context of the whole conversation and answer exactly what the student said. Never ignore it.','Speak simple natural English suited to the level. If the student writes Italian, encourage English and give a starter sentence.',explanationLanguage==='it'?'Explain corrections in natural idiomatic Italian, like a friendly Italian English teacher. Never translate literally.':'Explain corrections in simple English.','Assess only the student latest message. Give realistic integer scores from 0 to 100 for grammar, vocabulary and fluency; do not invent pronunciation scores.','If the sentence has a mistake: provide corrected, concise explanation and 1-3 specific error labels. If correct, corrected equals the original and errors is empty.','Always end reply with ONE short relevant question. Maximum 90 words.','Respond ONLY with valid minified JSON using exactly this schema:','{"reply":"string","corrected":"string","grammar":0,"vocabulary":0,"fluency":0,"errors":[{"label":"string","explanation":"string"}]}'].filter(Boolean).join('\n');try{const out=await client.chat.completions.create({model:ALLOWED_MODELS.includes(MODEL)?MODEL:ALLOWED_MODELS[0],temperature:.7,max_tokens:700,response_format:{type:'json_object'},messages:[{role:'system',content:system},...history,{role:'user',content:message}]});const text=out?.choices?.[0]?.message?.content?.trim();if(!text)throw new Error('Empty response');let data;try{data=JSON.parse(text)}catch{return res.status(502).json({error:'La risposta AI non è valida.',code:'AI_INVALID_RESPONSE'})}if(typeof data.reply!=='string'||!data.reply.trim())return res.status(502).json({error:'La risposta AI non è valida.',code:'AI_INVALID_RESPONSE'});const clamp=v=>{const n=Number(v);return Number.isFinite(n)?Math.max(0,Math.min(100,Math.round(n))):null};res.json({reply:data.reply.trim(),corrected:String(data.corrected||''),grammar:clamp(data.grammar),vocabulary:clamp(data.vocabulary),fluency:clamp(data.fluency),errors:Array.isArray(data.errors)?data.errors.slice(0,3).map(e=>({label:String(e?.label||'').slice(0,120),explanation:String(e?.explanation||'').slice(0,500)})).filter(e=>e.label):[]})}catch(e){console.error('AI request failed:',e?.status||'',e?.message||e);const status=e?.status||500;const map={401:['Chiave OpenRouter non valida.','AI_UNAUTHORIZED'],402:['Credito OpenRouter insufficiente.','AI_PAYMENT_REQUIRED'],429:['Limite OpenRouter raggiunto. Riprova tra poco.','AI_RATE_LIMITED']};const [error,code]=map[status]||['Impossibile contattare il tutor AI.','AI_REQUEST_FAILED'];res.status(status>=400&&status<600?status:502).json({error,code})}});
-app.post('/api/pronunciation',limiter,async(req,res)=>{const parsed=pronunciationRequest.safeParse(req.body||{});if(!parsed.success)return res.status(400).json({error:'Dati di pronuncia non validi.',code:'INVALID_REQUEST'});if(!client)return res.status(503).json({error:'AI non configurata: aggiungi OPENROUTER_API_KEY nel file .env.',code:'AI_NOT_CONFIGURED'});const {target,transcript,explanationLanguage}=parsed.data;const system=['You are an English pronunciation coach for Italian speakers.','Compare the speech-recognition transcript with the target words. The transcript may contain recognition errors, so assess plausible phonetic similarity, not exact spelling.','Give an overall integer score 0-100 based on how closely the transcript matches the target words.','For each target word provide heard transcript text (or empty string), integer score 0-100 and one concise practical tip.',explanationLanguage==='it'?'Write tips and advice in natural Italian.':'Write tips and advice in simple English.','Respond ONLY with valid minified JSON: {"overall":0,"perWord":[{"target":"string","heard":"string","score":0,"tip":"string"}],"advice":"string"}'].join('\n');try{const out=await client.chat.completions.create({model:ALLOWED_MODELS.includes(MODEL)?MODEL:ALLOWED_MODELS[0],temperature:.2,max_tokens:700,response_format:{type:'json_object'},messages:[{role:'system',content:system},{role:'user',content:JSON.stringify({target,transcript})}]});const text=out?.choices?.[0]?.message?.content?.trim();if(!text)throw new Error('Empty response');let d;try{d=JSON.parse(text)}catch{return res.status(502).json({error:'La risposta AI non è valida.',code:'AI_INVALID_RESPONSE'})}const clamp=v=>{const n=Number(v);return Number.isFinite(n)?Math.max(0,Math.min(100,Math.round(n))):0};res.json({overall:clamp(d.overall),perWord:Array.isArray(d.perWord)?d.perWord.slice(0,target.length).map((w,i)=>({target:String(w?.target||target[i]||''),heard:String(w?.heard||''),score:clamp(w?.score),tip:String(w?.tip||'').slice(0,300)})):[],advice:String(d.advice||'').slice(0,500)})}catch(e){console.error('Pronunciation request failed:',e?.status||'',e?.message||e);const status=e?.status||500;const map={401:['Chiave OpenRouter non valida.','AI_UNAUTHORIZED'],402:['Credito OpenRouter insufficiente.','AI_PAYMENT_REQUIRED'],429:['Limite OpenRouter raggiunto. Riprova tra poco.','AI_RATE_LIMITED']};const [error,code]=map[status]||['Impossibile valutare la pronuncia.','AI_REQUEST_FAILED'];res.status(status>=400&&status<600?status:502).json({error,code})}});
-app.use((req,res)=>res.status(404).json({error:'Endpoint non trovato.',code:'NOT_FOUND'}));
-app.listen(PORT,()=>console.log('NEURA v3.1 fixed running: http://localhost:'+PORT));
+// Server statico minimo per Render. Nessuna dipendenza e nessun segreto.
+const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
+const PUBLIC = /^\/(index\.html|sw\.js|manifest\.json|icons\/[\w.-]+\.png|assets\/[\w.-]+\.(png|jpg|webp))$/;
+const TEXT = new Set(['.html', '.js', '.json']);
+// Se cambi l'indirizzo del worker in index.html, aggiornalo anche qui e nel <meta> CSP.
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' https://bitter-lab-755f.vortexdigitalinnovation.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'";
+const SECURITY = {
+  'Content-Security-Policy': CSP,
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'microphone=(self), camera=(), geolocation=()',
+};
+const cache = new Map(); // url -> { mtime, data, etag, gz, br }
+
+function load(url, cb) {
+  const file = path.join(__dirname, url);
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) return cb(err || new Error('nf'));
+    const hit = cache.get(url);
+    if (hit && hit.mtime === st.mtimeMs) return cb(null, hit);
+    fs.readFile(file, (err2, data) => {
+      if (err2) return cb(err2);
+      const ext = path.extname(url), e = { mtime: st.mtimeMs, data, etag: '"' + st.size.toString(36) + '-' + Math.round(st.mtimeMs).toString(36) + '"' };
+      if (TEXT.has(ext)) { e.gz = zlib.gzipSync(data, { level: 9 }); e.br = zlib.brotliCompressSync(data); }
+      cache.set(url, e);
+      cb(null, e);
+    });
+  });
+}
+
+http.createServer((req, res) => {
+  const url = req.url.split('?')[0];
+  if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { Allow: 'GET, HEAD' }); return res.end(); }
+  if (url === '/api/health') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end('{"ok":true}'); }
+  const target = url === '/' ? '/index.html' : url;
+  if (!PUBLIC.test(target)) { res.writeHead(404); return res.end('Not found'); }
+  load(target, (err, e) => {
+    if (err) { res.writeHead(404); return res.end('Not found'); }
+    const ext = path.extname(target), asset = /^\/(assets|icons)\//.test(target);
+    const headers = {
+      ...SECURITY,
+      'Content-Type': TYPES[ext] || 'application/octet-stream',
+      // sw.js, pagina e manifest sempre ricontrollati (ETag); immagini e icone in cache una settimana
+      'Cache-Control': asset ? 'public, max-age=604800' : 'no-cache',
+      ETag: e.etag, Vary: 'Accept-Encoding',
+    };
+    if (req.headers['if-none-match'] === e.etag) { res.writeHead(304, headers); return res.end(); }
+    let body = e.data;
+    const ae = String(req.headers['accept-encoding'] || '');
+    if (e.br && /\bbr\b/.test(ae)) { body = e.br; headers['Content-Encoding'] = 'br'; }
+    else if (e.gz && /\bgzip\b/.test(ae)) { body = e.gz; headers['Content-Encoding'] = 'gzip'; }
+    headers['Content-Length'] = body.length;
+    res.writeHead(200, headers);
+    res.end(req.method === 'HEAD' ? undefined : body);
+  });
+}).listen(process.env.PORT || 3000, '0.0.0.0');
