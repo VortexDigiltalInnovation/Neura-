@@ -1,5 +1,5 @@
 # NEURA · versioni
-- 22.3: Consiglio dell'allenatore a fine sessione (cosa è andato bene, su cosa lavorare, esercizio da 5 minuti); Tocca una parola nelle risposte di NEURA per vedere la traduzione nel contesto, ascoltarla e salvarla nel Ripasso; le frasi aggiunte con ➕ Ripasso ricevono la traduzione italiana in automatico
+- 22.3: Tre nuove scene (Dal medico, Telefonata, Shopping) con card illustrate; Consiglio dell'allenatore a fine sessione (cosa è andato bene, su cosa lavorare, esercizio da 5 minuti); Tocca una parola nelle risposte di NEURA per vedere la traduzione nel contesto, ascoltarla e salvarla nel Ripasso; le frasi aggiunte con ➕ Ripasso ricevono la traduzione italiana in automatico
 - 22.2: Un solo file — npm run build crea dist/index.html con immagini, icone e manifest incorporati; immagini in WebP (da 950 a 280 KB); service worker opzionale
 - 22.1: Trappole italiano→inglese — trappola del giorno in Home, allenamento da 5, 46 falsi amici e calchi, errori nel Ripasso, categorie false_friend/calque nelle correzioni, NEURA dà occasioni per usare le parole sbagliate più spesso
 - 22.0: Nuova identità — carta e inchiostro con rosso pomodoro e verde basilico, inglese in serif e italiano in sans, correzioni a penna rossa, logo (N di nodi) e icone nuove, sfera vocale con onde, Home con le scene in primo piano e la settimana dentro l'obiettivo

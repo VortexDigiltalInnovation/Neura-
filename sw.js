@@ -16,7 +16,10 @@ const PRECACHE = [
   './assets/card_viaggi.webp',
   './assets/card_lavoro.webp',
   './assets/card_quotidiano.webp',
-  './assets/card_esami.webp'
+  './assets/card_esami.webp',
+  './assets/card_medico.webp',
+  './assets/card_telefono.webp',
+  './assets/card_shopping.webp'
 ];
 
 self.addEventListener('install', (e) => {

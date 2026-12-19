@@ -207,7 +207,10 @@ const SC={'free talk':['Due chiacchiere','Hey, good to hear you! How was your da
 'airport check-in':['Aeroporto','Good morning! Where are you flying today?','✈️',175,'Maya, check-in',['Dì la destinazione','Parla del bagaglio','Chiedi il posto']],
 'restaurant':['Ristorante','Good evening! A table for how many?','🍝',12,'Leo, cameriere',['Chiedi un tavolo','Ordina un piatto','Chiedi il conto']],
 'hotel reception':['Hotel','Welcome! Do you have a reservation?','🛎️',35,'Grace, reception',['Fai il check-in','Chiedi del Wi-Fi','Chiedi la colazione']],
-'job interview':['Colloquio','Thanks for coming in. Could you tell me about yourself?','💼',325,'Mr. Reed, selezionatore',['Presentati','Racconta un punto di forza','Fai una domanda sul lavoro']]};
+'job interview':['Colloquio','Thanks for coming in. Could you tell me about yourself?','💼',325,'Mr. Reed, selezionatore',['Presentati','Racconta un punto di forza','Fai una domanda sul lavoro']],
+'doctor':['Dal medico','Hello, please come in and sit down. What seems to be the problem?','',160,'Dr. Hayes, medico',['Descrivi il sintomo','Dì da quanto tempo ce l’hai','Chiedi cosa devi fare']],
+'phone call':['Telefonata','Hello, this is Emma speaking. How can I help you?','',280,'Emma, al telefono',['Presenta il motivo della chiamata','Chiedi di ripetere','Fissa un appuntamento']],
+'shopping':['Shopping','Hi there! Let me know if you need any help finding something.','',28,'Chloe, commessa',['Chiedi una taglia','Chiedi il prezzo','Chiedi di provare un capo']]};
 let S={lang:'it',level:'A2',words:[],errors:[],turns:0,done:{}};
 try{const o=localStorage.getItem('neura7');if(o)S={...S,...JSON.parse(o)};else{const p=JSON.parse(localStorage.getItem('neura6')||'{}');S.words=p.words||JSON.parse(localStorage.getItem('neura-vocab')||'[]');S.level=p.level||'A2'}}catch(e){}
 const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{},arr=x=>Array.isArray(x)?x:[];
@@ -232,7 +235,7 @@ try{if(!AC0){const C=window.AudioContext||window.webkitAudioContext;if(C)AC0=new
 const hdr=()=>({Authorization:'Bearer '+S.token});
 const useCloudTTS=()=>S.tts!=='phone'&&!!S.token&&!!window.Audio&&Date.now()>ttsOff;
 const useWhisper=()=>S.stt!=='phone'&&!!S.token&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!!window.MediaRecorder&&Date.now()>sttOff;
-const VOICE={'free talk':'hannah','train station':'austin','airport check-in':'diana','restaurant':'troy','hotel reception':'autumn','job interview':'daniel',custom:'hannah'};
+const VOICE={'free talk':'hannah','train station':'austin','airport check-in':'diana','restaurant':'troy','hotel reception':'autumn','job interview':'daniel','doctor':'daniel','phone call':'diana','shopping':'autumn',custom:'hannah'};
 const TTSC=new Map();const ttsPut=(k,v)=>{if(TTSC.size>40){const f=TTSC.keys().next().value;const old=TTSC.get(f);if(old&&typeof old==='string'&&old.startsWith('blob:'))try{URL.revokeObjectURL(old)}catch(_){}TTSC.delete(f)}TTSC.set(k,v)};
 function chunks(t){const s=t.replace(/\s+/g,' ').trim().match(/[^.!?…]+[.!?…]+["”’)]*\s*|[^.!?…]+$/g)||[t],o=[];let c='';for(const x of s){if((c+x).length>190&&c){o.push(c.trim());c=x}else c+=x}if(c.trim())o.push(c.trim());return o.flatMap(x=>x.length>190?(x.match(/.{1,190}(\s|$)/g)||[x]).map(y=>y.trim()):[x])}
 function fetchTTS(text,voice){const k=voice+'|'+text;if(TTSC.has(k))return TTSC.get(k);
@@ -290,7 +293,7 @@ state('listen','Ti ascolto, fai pure con calma. Tocca quando hai finito');try{re
 function stop(){live=false;tr=false;if(rec){rec.onend=null;rec.abort();rec=null}stopAudio();idle()}
 orb.onclick=()=>{unlockAudio();if(busy||tr)return;turn++;if(rec){if(rec.w){rec.stop();return}if($('#tx').value.trim())rec.stop();else stop();return}stopAudio();live=true;listen()};
 const WORKER='https://bitter-lab-755f.vortexdigitalinnovation.workers.dev';
-const ROLES={'free talk':'a friendly English-speaking friend','train station':'a traveler; the learner works at the ticket office','airport check-in':'the check-in agent','restaurant':'the waiter','hotel reception':'the receptionist','job interview':'the interviewer'};
+const ROLES={'free talk':'a friendly English-speaking friend','train station':'a traveler; the learner works at the ticket office','airport check-in':'the check-in agent','restaurant':'the waiter','hotel reception':'the receptionist','job interview':'the interviewer','doctor':'a kind doctor; the learner is the patient','phone call':'a person on the phone; the learner calls to arrange something and cannot see her, so clarity and asking to repeat matter','shopping':'a friendly shop assistant; the learner is the customer'};
 async function ask(msg){if(!S.token)throw new Error('Manca il token: inseriscilo nella scheda Tu');
 const lang=S.lang==='it'?'Italian':'English';
 const system=['You are NEURA, playing '+ROLES[scene]+'.','You are in a spoken conversation with an Italian learner, level '+S.level+'.','reply: English only, warm and natural, like a real person in a conversation. React to what they said, use contractions, remember details, add a small comment or feeling when it fits. About 25–55 words: not telegraphic, not a lecture. At most one question, and not every turn. Never correct them inside reply.','If they speak Italian, show you understood and briefly offer the English phrase.','Input comes from speech recognition: ignore punctuation and capitals; fix obvious speech-to-text mistakes when writing corrected.','corrected: the natural, correct English version of THEIR message only. Fix grammar, word choice, and spelling (e.g. "Thanks you" → "Thank you", "very mach" → "very much"). If their message is already fine, return it unchanged. Never leave known errors in corrected. Never put your reply in corrected.','done: indexes of these learner goals achieved by their latest message: '+SC[scene][5].map((g,i)=>i+' = '+g).join(', ')+'.','explanation: one short friendly sentence in '+lang+' ONLY that says what to change and why (e.g. "Si dice thank you, non thanks you."). Empty string if nothing to fix.',lesson?'Lesson focus: '+lesson:'','Sentences to let them retry naturally: '+S.errors.filter(e=>!e.ok).slice(-4).map(e=>e.good).join('; '),'Saved words (use at most one): '+S.words.slice(-6).map(w=>w.en).join(', '),'Known facts about the learner (use naturally): '+(S.facts||[]).slice(-8).join('; ')+'.','If they share a stable personal fact (job, city, family, hobby), put short English phrases in the facts array.','category: only when corrected differs from their message, the MAIN error type, exactly one of: article, preposition, verb_tense, subject_verb, word_order, modal, pronoun, vocabulary, spelling, false_friend, calque, other. Use false_friend or calque when the error comes from Italian (e.g. actually/attualmente, I am agree, make a photo). Empty string if nothing to fix.',(trapHints().length?'Words the learner often gets wrong: '+trapHints().join(', ')+'. Give them natural chances to use these, without pointing it out.':''),'Respond ONLY with JSON: {"reply":"","corrected":"","explanation":"","category":"","done":[],"facts":[]}'].filter(Boolean).join('\n');
@@ -417,7 +420,7 @@ const LISTEN=[
    qs:[['What is the first person planning?','A party','Hiking','A concert','Hiking'],['Why can\'t the other person join?','They are busy at work','They will visit their parents','They are ill','They will visit their parents']]}
 ];
 
-const SG={'free talk':'./assets/card_due_chiacchiere.webp','train station':'./assets/card_stazione.webp','airport check-in':'./assets/card_aeroporto.webp','restaurant':'./assets/card_ristorante.webp','hotel reception':'./assets/card_hotel.webp'};
+const SG={'free talk':'./assets/card_due_chiacchiere.webp','train station':'./assets/card_stazione.webp','airport check-in':'./assets/card_aeroporto.webp','restaurant':'./assets/card_ristorante.webp','hotel reception':'./assets/card_hotel.webp','doctor':'./assets/card_medico.webp','phone call':'./assets/card_telefono.webp','shopping':'./assets/card_shopping.webp'};
 
 function listenView(id){
   const v=$('#v1');
@@ -577,7 +580,7 @@ $('#back').onclick=()=>{if(!ses.n||ses.done||busy)return go(0);stop();ses.done=t
   // v22.3: consiglio dell'allenatore scritto dall'AI sulla sessione appena finita
   if(S.token&&ses.n>=2){const box=add('<span class="mute">NEURA prepara un consiglio…</span>','b it'),mine=ses,L=S.lang==='it'?'Italian':'English',
     said=hist.filter(m=>m.role==='user').map(m=>m.content).slice(-10).join(' | ').slice(0,900);
-    quick('You are an English coach for an Italian learner (level '+S.level+'). Read what the learner said in a practice conversation and the corrections made. Reply in '+L+'. JSON only: {"good":"one specific thing they did well, one sentence","focus":"the single most useful thing to work on next, one sentence with a short English example","next":"one concrete 5-minute exercise for tomorrow, one sentence"}','Learner said: '+said+'\nCorrections: '+(ses.fix.slice(-5).join(' | ')||'none')).then(j=>{if(mine!==ses||!box.isConnected)return;const t=k=>esc(String(j[k]||'').slice(0,300));if(!t('good')&&!t('focus'))throw 0;box.innerHTML='<b>Il consiglio di NEURA</b><br>👍 '+t('good')+'<br><br>🎯 '+t('focus')+'<br><br>📅 '+t('next')}).catch(()=>{if(box.isConnected)box.remove()})}
+    quick('You are an English coach for an Italian learner (level '+S.level+'). Read what the learner said in a practice conversation and the corrections made. Reply in '+L+'. JSON only: {"good":"one specific thing they did well, one sentence","focus":"the single most useful thing to work on next, one sentence with a short English example","next":"one concrete 5-minute exercise for tomorrow, one sentence"}','Learner said: '+said+'\nCorrections: '+(ses.fix.slice(-5).join(' | ')||'none')).then(j=>{if(mine!==ses||!box.isConnected)return;const t=k=>esc(String(j[k]||'').slice(0,300));if(!t('good')&&!t('focus'))throw 0;box.innerHTML='<b>Il consiglio di NEURA</b><br><br><b>Bene:</b> '+t('good')+'<br><br><b>Da migliorare:</b> '+t('focus')+'<br><br><b>Per domani:</b> '+t('next')}).catch(()=>{if(box.isConnected)box.remove()})}
 };$('#goals').onclick=e=>{const b=e.target.closest('[data-starter]');if(!b||busy)return;stop();$('#type').classList.add('on');$('#tx').value=b.dataset.starter;$('#tx').focus()};
 $('#kb').onclick=()=>{stop();$('#type').classList.toggle('on')};
 $('#help').onclick=async()=>{const box=$('#hints'),mine=ses,last=[...hist].reverse().find(m=>m.role==='assistant');box.innerHTML='<div class="sk"></div>';let h;
@@ -606,8 +609,8 @@ chat.addEventListener('click',async e=>{
   const h=document.createElement('b');h.textContent=word;
   const tr=document.createElement('span');tr.className='mute';tr.textContent='Traduco…';
   const row=document.createElement('div');row.className='row';
-  const bs=document.createElement('button');bs.type='button';bs.dataset.say=word;bs.textContent='🔊 Ascolta';
-  const bv=document.createElement('button');bv.type='button';bv.textContent='➕ Salva';bv.disabled=true;
+  const bs=document.createElement('button');bs.type='button';bs.dataset.say=word;bs.textContent='Ascolta';
+  const bv=document.createElement('button');bv.type='button';bv.textContent='Salva';bv.disabled=true;
   row.append(bs,bv);pop.append(h,tr,row);bub.after(pop);chat.scrollTop=1e9;
   try{
     let j=WCACHE.get(wk);
@@ -617,8 +620,8 @@ chat.addEventListener('click',async e=>{
     if(!it)throw 0;
     tr.className='';tr.textContent=it+(base.toLowerCase()!==wk?'  ·  '+base:'');
     const dup=S.words.some(x=>x.en.toLowerCase()===base.toLowerCase());
-    bv.disabled=dup;bv.textContent=dup?'✓ Già salvata':'➕ Salva';
-    bv.onclick=()=>{if(S.words.some(x=>x.en.toLowerCase()===base.toLowerCase()))return;S.words.push({en:base,it,box:0,due:'',ok:0});save();bv.disabled=true;bv.textContent='✓ Salvata';toast('Parola salvata nel Ripasso',{icon:'➕',success:true});badge()};
+    bv.disabled=dup;bv.textContent=dup?'✓ Già salvata':'Salva';
+    bv.onclick=()=>{if(S.words.some(x=>x.en.toLowerCase()===base.toLowerCase()))return;S.words.push({en:base,it,box:0,due:'',ok:0});save();bv.disabled=true;bv.textContent='✓ Salvata';toast('Parola salvata nel Ripasso',{success:true});badge()};
   }catch(_){if(pop.isConnected){tr.textContent=S.token?'Traduzione non disponibile, riprova':'Inserisci il token nella scheda Tu';}}
 });
 // Punteggio "Ripetila": allineamento parola per parola (distanza di Levenshtein), v21.4
