@@ -16,7 +16,8 @@ const m = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
 delete m.version;
 m.icons = m.icons.map((i) => ({ ...i, src: uri(i.src.replace(/^\.\//, '')) }));
 html = must(html, '<link rel="manifest" href="manifest.json">', '');
-html = must(html, '<link rel="apple-touch-icon" href="icons/icon-192.png">', '<link rel="apple-touch-icon" href="' + uri('icons/icon-192.png') + '">');
+html = must(html, '<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">', '<link rel="icon" type="image/png" sizes="32x32" href="' + uri('icons/favicon-32.png') + '">');
+html = must(html, '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">', '<link rel="apple-touch-icon" href="' + uri('icons/apple-touch-icon.png') + '">');
 const boot = '<script>(function(){try{var m=' + JSON.stringify(m) + ';var u=location.href.split("#")[0].split("?")[0];m.start_url=u;m.id=u;m.scope=u.replace(/[^\\/]*$/,"");' +
   'var l=document.createElement("link");l.rel="manifest";l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"}));document.head.appendChild(l)}catch(e){}})()</script>';
 html = must(html, '</head>', boot + '</head>');

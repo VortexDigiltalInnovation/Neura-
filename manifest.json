@@ -1,11 +1,11 @@
 {
- "name": "NEURA — AI English Tutor",
+ "name": "NEURA — English in real situations",
  "short_name": "NEURA",
  "description": "Tutor di inglese AI per italofoni. Lezioni A0–C1, drill, quiz, conversazione, SRS e feedback intelligente.",
  "start_url": "./index.html",
  "display": "standalone",
  "orientation": "portrait-primary",
- "background_color": "#14110D",
+ "background_color": "#0B111F",
  "theme_color": "#14110D",
  "lang": "it",
  "categories": [
