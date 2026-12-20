@@ -107,6 +107,7 @@ button:disabled{opacity:.55;cursor:default}[data-tans]:disabled,[data-ans]:disab
 .plan{padding:16px}.plan h2{font:700 19px var(--serif);margin:0 0 2px}.plan .bar{height:6px;border-radius:99px;background:var(--soft);margin:10px 0 6px;overflow:hidden}.plan .bar i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .3s}.plan ol{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}.plan li button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:52px;color:var(--ink)}.plan li .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px system-ui,sans-serif;border:1.5px solid var(--line);color:var(--mute)}.plan li.ok .n{background:var(--ok);border-color:var(--ok);color:var(--onok)}.plan li span.t{display:flex;flex-direction:column;line-height:1.3}.plan li b{font:600 15px system-ui,sans-serif}.plan li small{color:var(--mute);font-size:13px}.plan li.ok b{text-decoration:line-through;text-decoration-thickness:1.5px;color:var(--mute)}
 .brand .ver{font:600 11px/1 system-ui,sans-serif;color:var(--mute);background:var(--soft);border:0;border-radius:99px;padding:5px 9px;min-height:28px;margin-left:2px}.updbar{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:60;display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.28);font:15px/1.35 system-ui,sans-serif}.updbar span{flex:1}.updbar button{background:var(--bg);color:var(--ink);border:0;border-radius:12px;min-height:40px;padding:8px 14px;font:700 14px system-ui,sans-serif}.updbar .x{background:transparent;color:var(--bg);opacity:.75;padding:8px}
 .plq{font:600 21px/1.4 var(--serif);margin:6px 0 14px}.plopt{display:block;width:100%;text-align:left;margin:0 0 8px;min-height:50px;padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font:500 17px system-ui,sans-serif}.plbar{display:flex;gap:5px;margin:0 0 12px}.plbar i{flex:1;height:5px;border-radius:9px;background:var(--soft)}.plbar i.on{background:var(--ok)}.plres{font:700 54px/1 var(--serif);margin:6px 0}
+.road details{border:1px solid var(--line);border-radius:16px;margin:10px 0;background:var(--card)}.road summary{list-style:none;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:6px}.road summary::-webkit-details-marker{display:none}.road summary b{font:700 20px var(--serif)}.road summary .st{font:600 12px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}.road summary .st.cur{color:var(--acc)}.road summary .st.ok{color:var(--ok)}.road details>div{padding:0 12px 14px}.road .bar{height:6px;border-radius:99px;background:var(--soft);overflow:hidden}.road .bar i{display:block;height:100%;background:var(--ok)}
 </style></head><body>
 <main>
 <section class="view on" id="v0"></section><section class="view" id="v1"></section><section class="view" id="v2"></section><section class="view" id="v3"></section>
@@ -205,7 +206,8 @@ const lessons=[
 {"id":66,"path":"exam","tag":"B2 · CAMBRIDGE","title":"Word formation","text":"Trasforma la parola data con prefissi e suffissi: success → successful, quiet → quietly, announce → announcement. Decidi prima la parte del discorso che serve (nome, aggettivo, avverbio).","examples":["Her success surprised everyone.","He spoke very quietly.","The government made an announcement."],"vocab":["success","quietly","announcement","employment"],"drill":["her success","spoke quietly","an announcement"],"quiz":[["He is a very ___ person. (SUCCESS)","successful","successive","successfully",0],["She spoke very ___. (QUIET)","quietly","quiet","quietness",0],["He was very ___ about the results. (DISAPPOINT)","disappointed","disappointing","disappointment",0],["Her ___ to learn languages is impressive. (ABLE)","ability","ableness","ably",0],["Their ___ lasted for many years. (FRIEND)","friendship","friendly","friendlily",0],["She opened the box very ___. (CARE)","carefully","careful","carefulness",0]]}
 ];
 
-const VERSION='22.3';
+const VERSION='22.6';
+const VLABEL=VERSION+'-hub';
 const LVL=['A0','A1','A2','B1','B2','C1'],lvlOf=l=>{const m=String(l.tag).match(/A0|A1|A2|B1|B2|C1/);return m?LVL.indexOf(m[0]):9};
 lessons.sort((a,b)=>lvlOf(a)-lvlOf(b));
 // Categorie di errore -> lezioni consigliate (v21.5)
@@ -663,15 +665,45 @@ function pathView(){const P=S.path;if(!P||!P.items.length){$('#v1').innerHTML='<
   $('#v1').innerHTML='<h1>Il tuo percorso</h1><div class="card plan"><h2>'+(all?'Percorso completato':done+' di '+P.items.length+' lezioni')+'</h2><small class="mute">Livello '+esc(P.level)+' · '+(P.focus?esc(FOCUS[P.focus]):'un po’ di tutto')+'</small><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+P.items.length+'" aria-valuenow="'+done+'"><i style="width:'+Math.round(100*done/P.items.length)+'%"></i></div><ol>'+
    P.items.map((it,i)=>{const l=lessons.find(x=>x.id===it.id);if(!l)return '';const ok=!!S.done[it.id];return '<li class="'+(ok?'ok':'')+'"><button type="button" data-wl="'+l.id+'"><span class="n">'+(ok?'✓':i+1)+'</span><span class="t"><b>'+esc(l.title)+'</b><small>'+esc(R[it.why]||R.level)+' · '+esc(String(l.tag).replace(/^BASE · /,''))+'</small></span></button></li>'}).join('')+'</ol></div>'+
    (nx?'<button type="button" class="pri" data-pl="pathstart" style="margin-top:12px;width:100%">'+(done?'Continua: ':'Inizia: ')+esc(nx.title)+'</button>':'')+
-   '<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" data-pl="rebuild">Cambia obiettivo</button><button type="button" data-pl="pathhome">Vai alla Home</button></div>'}
+   '<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" data-pl="road">Cammino fino a C1</button><button type="button" data-pl="rebuild">Cambia obiettivo</button><button type="button" data-pl="pathhome">Vai alla Home</button></div>'}
 function pathCard(){const P=S.path;if(!P)return S.placed&&S.placed.level?'<button type="button" class="card" data-pl="path" style="text-align:left"><b>Crea il tuo percorso</b><small>Le lezioni più utili per te, scelte dal test.</small></button>':'';
   const done=P.items.filter(x=>S.done[x.id]).length,nx=pathNext();
   return '<button type="button" class="card" data-pl="path" style="text-align:left"><b>Il tuo percorso · '+done+'/'+P.items.length+'</b><small>'+(nx?'Prossima: '+esc(nx.title):'Completato. Aggiornalo quando vuoi.')+'</small></button>'}
 {const _lv=lessonsView;lessonsView=function(open){_lv(open);if(!open&&S.path){const h=$('#v1 h1');if(h&&!$('#v1 [data-pl=path]'))h.insertAdjacentHTML('afterend',pathCard())}}}
+// v22.3: cammino completo dal livello attuale fino a C1, con verifica a ogni tappa
+function stageLessons(L){const i=LVL.indexOf(L),missed=new Set((S.placed&&S.placed.missed)||[]),f=S.path&&S.path.focus;
+  return lessons.map((l,ix)=>({l,ix})).filter(x=>lvlOf(x.l)===i).sort((a,b)=>(missed.has(a.l.id)?0:1)-(missed.has(b.l.id)?0:1)||(a.l.path==='grammar'?0:1)-(b.l.path==='grammar'?0:1)||((f&&b.l.path===f)?1:0)-((f&&a.l.path===f)?1:0)||a.ix-b.ix).map(x=>x.l)}
+function roadNext(){const lv=LVL.indexOf(S.level);for(let i=lv;i<LVL.length;i++){if(S.cert&&S.cert[LVL[i]])continue;const l=stageLessons(LVL[i]).find(x=>!S.done[x.id]);if(l)return l}return null}
+function roadView(){const lv=LVL.indexOf(S.level),cert=S.cert||{},st=LVL.map((L,i)=>({L,i,ls:stageLessons(L)})).filter(x=>x.i>=lv&&x.ls.length);
+  const tot=st.reduce((a,x)=>a+x.ls.length,0),dn=st.reduce((a,x)=>a+x.ls.filter(l=>S.done[l.id]).length,0),left=tot-dn,cur=st.find(x=>!cert[x.L]);
+  const all=!cur;
+  const stages=st.map(x=>{const d=x.ls.filter(l=>S.done[l.id]).length,pct=Math.round(100*d/x.ls.length),ok=!!cert[x.L],isCur=cur&&cur.L===x.L,ready=pct>=80;
+    return '<details'+(isCur?' open':'')+'><summary><span class="st '+(ok?'ok':isCur?'cur':'')+'">'+(ok?'Superata':isCur?'In corso':'Da fare')+'</span><b>Livello '+x.L+'</b><span class="bar"><i style="width:'+pct+'%"></i></span><small class="mute">'+d+' di '+x.ls.length+' lezioni'+(ok?' · superata il '+esc(cert[x.L]):'')+'</small></summary><div class="plan"><ol>'+
+     x.ls.map((l,i)=>'<li class="'+(S.done[l.id]?'ok':'')+'"><button type="button" data-wl="'+l.id+'"><span class="n">'+(S.done[l.id]?'✓':i+1)+'</span><span class="t"><b>'+esc(l.title)+'</b><small>'+esc(String(l.tag).replace(/^BASE · /,''))+'</small></span></button></li>').join('')+'</ol>'+
+     '<button type="button" class="'+(ready&&!ok?'pri':'')+'" data-pl="check" data-l="'+x.L+'" style="width:100%;margin-top:10px">'+(ok?'Rifai la verifica '+x.L:'Verifica del livello '+x.L)+'</button><small class="mute" style="display:block;margin-top:6px">'+(ok?'':ready?'Hai fatto quasi tutto: sei pronto per la verifica. ':'Consigliata dopo l’80% delle lezioni, ma puoi provarla in anticipo. ')+'10 domande, serve il 70%.</small></div></details>'}).join('');
+  $('#v1').innerHTML='<h1>Il tuo cammino</h1><div class="card road"><b style="font:700 20px var(--serif)">'+(all?'Hai completato tutto':'Da '+esc(S.level)+' a C1')+'</b><div class="bar" style="margin:10px 0 6px"><i style="width:'+Math.round(100*dn/Math.max(1,tot))+'%"></i></div><small>'+(all?'Tutti i livelli di NEURA sono superati. C1 è il livello più alto dell’app.':dn+' lezioni fatte su '+tot+'. Ne restano '+left+': circa '+left+' giorni con una lezione al giorno. A ogni tappa una verifica ti porta al livello successivo. C1 è il livello più alto di NEURA.')+'</small></div><div class="road">'+stages+'</div><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" data-pl="path">Prossime 10 lezioni</button><button type="button" data-pl="pathhome">Vai alla Home</button></div>'}
+let CK=null;
+function checkStart(L){const pool=lessons.filter(l=>lvlOf(l)===LVL.indexOf(L)&&Array.isArray(l.quiz)&&l.quiz.length),qs=[];
+  const lq=pool.map(l=>({l,q:l.quiz.slice().sort(()=>Math.random()-.5)})).sort(()=>Math.random()-.5);
+  for(let r=0;qs.length<10&&r<6;r++)for(const x of lq){if(x.q[r]&&qs.length<10)qs.push({lid:x.l.id,q:x.q[r]})}
+  qs.sort(()=>Math.random()-.5);CK={L,qs,i:0,hits:0,miss:new Set()};checkRender()}
+function checkRender(){const x=CK.qs[CK.i],q=x.q,opts=[q[1],q[2],q[3]].map(t=>({t,ok:t===q[1]})).sort(()=>Math.random()-.5);CK.cur=opts;
+  $('#v1').innerHTML='<h1>Verifica '+CK.L+'</h1><div class="plbar">'+CK.qs.map((_,i)=>'<i class="'+(i<CK.i?'on':'')+'"></i>').join('')+'</div><small class="mute">Domanda '+(CK.i+1)+' di '+CK.qs.length+'</small><p class="plq">'+esc(q[0]).replace('___','<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>')+'</p>'+opts.map((o,i)=>'<button type="button" class="plopt" data-cka="'+i+'">'+esc(o.t)+'</button>').join('')}
+function checkAnswer(ok){const x=CK.qs[CK.i];if(ok)CK.hits++;else CK.miss.add(x.lid);CK.i++;if(CK.i<CK.qs.length)return checkRender();
+  const n=CK.qs.length,need=Math.ceil(.7*n),pass=CK.hits>=need,L=CK.L,idx=LVL.indexOf(L);let msg='';
+  if(pass){S.cert=S.cert||{};S.cert[L]=today();if(idx>=LVL.indexOf(S.level)&&idx<LVL.length-1){S.level=LVL[idx+1];msg='Ora il tuo livello è '+S.level+'.'}else if(idx===LVL.length-1)msg='Hai completato l’ultimo livello di NEURA.';
+    save();if(S.path)buildPath(S.path.focus||'')}
+  const rev=[...CK.miss].map(id=>lessons.find(l=>l.id===id)).filter(Boolean);
+  $('#v1').innerHTML='<h1>Verifica '+L+'</h1><div class="card"><small class="mute">'+(pass?'Livello superato':'Non ancora')+'</small><div class="plres">'+CK.hits+'/'+n+'</div><small>'+(pass?'Ottimo lavoro. '+esc(msg):'Servivano almeno '+need+' risposte giuste. Ripassa queste lezioni e riprova: non perdi nulla.')+'</small>'+
+   (rev.length?'<b style="display:block;margin-top:12px">'+(pass?'Da ripassare':'Da rivedere')+'</b><div class="plan"><ol>'+rev.map(l=>'<li><button type="button" data-wl="'+l.id+'"><span class="n">›</span><span class="t"><b>'+esc(l.title)+'</b><small>'+esc(String(l.tag).replace(/^BASE · /,''))+'</small></span></button></li>').join('')+'</ol></div>':'')+
+   '<button type="button" class="pri" data-pl="road" style="margin-top:12px;width:100%">Torna al cammino</button>'+(pass?'':'<button type="button" data-pl="check" data-l="'+L+'" style="margin-top:8px;width:100%">Riprova la verifica</button>')+'</div>';
+  if(pass)toast('Livello '+L+' superato',{success:true});CK=null}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-cka]');if(a&&CK&&CK.cur){checkAnswer(CK.cur[+a.dataset.cka].ok);return}
+  const b=e.target.closest('[data-pl]');if(!b)return;if(b.dataset.pl==='road'){go(1);roadView()}else if(b.dataset.pl==='check'){go(1);checkStart(b.dataset.l)}});
 // v22.3: piano di oggi — 4 passi da circa 10 minuti, costruiti sui tuoi punti deboli
 function planLesson(){const t=today();
   if(!S.planLesson||S.planLesson.d!==t||!lessons.some(x=>x.id===S.planLesson.id)){
-    const w=weakCats()[0];let l=pathNext()||(w&&suggestLesson(w[0]));
+    const w=weakCats()[0];let l=pathNext()||roadNext()||(w&&suggestLesson(w[0]));
     if(!l||S.done[l.id]){const lv=LVL.indexOf(S.level),open=lessons.filter(x=>!S.done[x.id]&&lvlOf(x)<=lv);l=open.filter(x=>lvlOf(x)===lv)[0]||open.sort((a,b)=>lvlOf(b)-lvlOf(a))[0]||null}
     S.planLesson=l?{d:t,id:l.id}:null;save()}
   return S.planLesson?lessons.find(x=>x.id===S.planLesson.id):null}
@@ -688,7 +720,7 @@ function planCelebrate(){const st=planSteps();if(st.every(x=>x.ok)&&S.planCele!=
 function home(){const h=new Date().getHours(),greet=h<5?'Buonanotte':h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera';
 const resume=S.last?'<button class="card resume-card" data-resume="1"><img class="resume-avatar" src="./assets/avatar_neura.webp" alt="Neura"><span><b>Continua da dove eri</b><small>'+esc(S.last.hist[S.last.hist.length-1].content.slice(0,68))+'</small></span></button>':'';
 const scenes=Object.entries(SC).filter(([k])=>k!=='custom').map(([k,v])=>SG[k]?`<button class="place" style="background-image:url('${SG[k]}')" data-s="${k}"><span><b>${v[0]}</b><small>${v[4]} · ${v[5].length} obiettivi</small></span></button>`:`<button class="place noimg" style="--c:${v[3]}" data-s="${k}"><span><b>${v[0]}</b><small>${v[4]} · ${v[5].length} obiettivi</small></span></button>`).join('');
-$('#v0').innerHTML=`<div class="brand">${LOGO}<b>neura</b><button type="button" class="ver" data-upd="1" aria-label="Versione ${VERSION}. Tocca per cercare aggiornamenti">v${VERSION}</button><small>${greet}</small></div><h1>Dove parliamo <em>oggi</em>?</h1>`+plCta()+goalCard()+planCard()+pathCard()+trapCard()+resume+`<p class="eyebrow">Scegli una scena</p><div class="places">${scenes}</div><form class="card" id="cf"><label class="scene-label" for="cs"><span class="scene-spark">✦</span><b>Inventa uno scenario</b></label><div class="row" style="margin-top:10px"><input id="cs" required maxlength="160" placeholder="Es. dal meccanico, in farmacia…" style="background:var(--bg)"><button class="pri">Vai</button></div></form><button type="button" class="card" data-open-listen="1" style="text-align:left"><b>${ico('head')}Ascolto</b><small>Ascolta e verifica cosa hai capito</small></button>`+backupCard();planCelebrate();if(RECOVERED){RECOVERED=false;save();toast('Dati ripristinati dall’ultima copia automatica',{success:true,ms:5000})}}
+$('#v0').innerHTML=`<div class="brand">${LOGO}<b>neura</b><button type="button" class="ver" data-upd="1" aria-label="Versione ${VLABEL}. Tocca per cercare aggiornamenti">v${VLABEL}</button><small>${greet}</small></div><h1>Dove parliamo <em>oggi</em>?</h1>`+plCta()+goalCard()+planCard()+pathCard()+trapCard()+resume+`<p class="eyebrow">Scegli una scena</p><div class="places">${scenes}</div><form class="card" id="cf"><label class="scene-label" for="cs"><span class="scene-spark">✦</span><b>Inventa uno scenario</b></label><div class="row" style="margin-top:10px"><input id="cs" required maxlength="160" placeholder="Es. dal meccanico, in farmacia…" style="background:var(--bg)"><button class="pri">Vai</button></div></form><button type="button" class="card" data-open-listen="1" style="text-align:left"><b>${ico('head')}Ascolto</b><small>Ascolta e verifica cosa hai capito</small></button>`+backupCard();planCelebrate();if(RECOVERED){RECOVERED=false;save();toast('Dati ripristinati dall’ultima copia automatica',{success:true,ms:5000})}}
 let ses={n:0,fix:[],done:false};
 function start(id,opener){ses={n:0,fix:[],done:false,allDone:false};busy=false;stop();scene=id;const v=SC[id];document.documentElement.style.setProperty('--h',v[3]);$('#face').src='./assets/avatar_neura.webp';$('#who').textContent=v[4].split(',')[0];$('#where').textContent=v[0];$('#goals').innerHTML=v[5].map(g=>`<button type="button" data-starter="${esc(g)}">${esc(g)}</button>`).join('');$('#hints').innerHTML='';hints=[];chat.innerHTML='';const o=opener||v[1];add(esc(o)+tools(o));hist=[{role:'assistant',content:o}];$('#talk').classList.add('on')}
 $('#v0').onclick=e=>{const tb=e.target.closest('[data-tans]');if(tb){answerTrap(tb);refreshPlan();return}const sb=e.target.closest('[data-say]');if(sb){stop();say(sb.dataset.say,idle);return}if(e.target.closest('[data-open-listen]')){go(1);listenView();return}if(e.target.closest('[data-resume]')&&!busy){const l=S.last;if(l.custom){SC.custom=l.custom.sc;ROLES.custom=l.custom.role}start(l.scene);lesson=l.lesson||'';chat.innerHTML='';hist=l.hist.slice();hist.forEach(m=>add(esc(m.content)+(m.role==='user'?'':tools(m.content)),m.role==='user'?'b me':'b'));return}const b=e.target.closest('[data-s]');if(b&&!busy){lesson='';lessonId=null;start(b.dataset.s);say(SC[scene][1],idle)}};
@@ -1046,10 +1078,10 @@ const sessHtml=sess.length?`<h2 style="margin-top:1.2rem">Le tue ultime chat</h2
       ${s.fixes&&s.fixes.length?`<small class="mute" style="display:block">Da rivedere: ${s.fixes.map(esc).join(' · ')}</small>`:''}
     </div>`;
   }).join(''):'<div class="card" style="margin-top:1rem"><b>Nessuna chat ancora</b><small>Scegli una scena dalla Home e parla un po\'. Qui vedrai il riepilogo delle sessioni.</small></div>';
-  $('#v3').innerHTML=`<h1>Tu</h1><div class="card">${S.turns} battute in inglese<small>${S.errors.filter(e=>e.ok).length} frasi consolidate, ${S.words.length} parole in lista${(S.facts&&S.facts.length)?' · '+S.facts.length+' fatti ricordati':''}</small></div><div class="card"><b>Test di livello</b><small>${S.placed&&S.placed.level?'Ultimo risultato: '+S.placed.level+' · '+S.placed.d:'Scopri a che livello sei'}</small><button type="button" data-pl="intro" style="margin-top:8px">${S.placed&&S.placed.level?'Rifai il test':'Fai il test'}</button> <button type="button" data-pl="path" style="margin-top:8px">Il tuo percorso</button></div><label class="mute" for="lv">Livello</label><select id="lv">${['A0','A1','A2','B1','B2','C1'].map(l=>`<option ${l===S.level?'selected':''}>${l}</option>`).join('')}</select>
+  $('#v3').innerHTML=`<h1>Tu</h1><div class="card">${S.turns} battute in inglese<small>${S.errors.filter(e=>e.ok).length} frasi consolidate, ${S.words.length} parole in lista${(S.facts&&S.facts.length)?' · '+S.facts.length+' fatti ricordati':''}</small></div><div class="card"><b>Test di livello</b><small>${S.placed&&S.placed.level?'Ultimo risultato: '+S.placed.level+' · '+S.placed.d:'Scopri a che livello sei'}</small><button type="button" data-pl="intro" style="margin-top:8px">${S.placed&&S.placed.level?'Rifai il test':'Fai il test'}</button> <button type="button" data-pl="path" style="margin-top:8px">Il tuo percorso</button> <button type="button" data-pl="road" style="margin-top:8px">Cammino fino a C1</button></div><label class="mute" for="lv">Livello</label><select id="lv">${['A0','A1','A2','B1','B2','C1'].map(l=>`<option ${l===S.level?'selected':''}>${l}</option>`).join('')}</select>
 <label class="mute" for="gl" style="margin-top:12px;display:block">Frasi al giorno</label>
 <select id="gl">${[5,10,20].map(g=>`<option value="${g}" ${+S.goal===g?'selected':''}>${g} frasi</option>`).join('')}</select>
-${timeline}${trapStat()}${weakHtml()}${sessHtml}<div class="card" style="margin-top:1rem"><b>NEURA v${VERSION}</b><small>Se non vedi le novità, controlla gli aggiornamenti: i tuoi progressi restano al loro posto.</small><button type="button" data-upd="1" style="margin-top:8px">Controlla aggiornamenti</button></div><br><div class="row lg"></div>`;$('#v3 h1').insertAdjacentHTML('afterend','<form class="card" id="tkf"><label for="tk"><b>Token Vortex</b><small>Incolla il token e salva. Resta solo su questo dispositivo.</small></label><input id="tk" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="background:var(--bg);-webkit-text-security:disc;margin:10px 0"><div class="row"><button class="pri">Salva token</button><button type="button" id="pst">Incolla e salva</button></div><small id="tks" role="status"></small><small>Versione '+VERSION+' · 19 dicembre 2026 · Un solo file</small></form>');
+${timeline}${trapStat()}${weakHtml()}${sessHtml}<div class="card" style="margin-top:1rem"><b>NEURA v${VLABEL}</b><small>Se non vedi le novità, controlla gli aggiornamenti: i tuoi progressi restano al loro posto.</small><button type="button" data-upd="1" style="margin-top:8px">Controlla aggiornamenti</button></div><br><div class="row lg"></div>`;$('#v3 h1').insertAdjacentHTML('afterend','<form class="card" id="tkf"><label for="tk"><b>Token Vortex</b><small>Incolla il token e salva. Resta solo su questo dispositivo.</small></label><input id="tk" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="background:var(--bg);-webkit-text-security:disc;margin:10px 0"><div class="row"><button class="pri">Salva token</button><button type="button" id="pst">Incolla e salva</button></div><small id="tks" role="status"></small><small>Versione '+VERSION+' · 19 dicembre 2026 · Un solo file</small></form>');
 $('#tk').value=S.token||'';if(S.token)$('#tks').textContent='✅ Token salvato';
 $('#pst').onclick=async()=>{try{$('#tk').value=await navigator.clipboard.readText();$('#tkf').requestSubmit()}catch(_){$('#tks').textContent='Incolla a mano nel campo e tocca Salva'}};
 $('#tkf').onsubmit=e=>{e.preventDefault();S.token=$('#tk').value.trim().replace(/^Bearer\s+/i,'');save();let ok=false;try{ok=JSON.parse(localStorage.getItem('neura7')).token===S.token}catch(_){}$('#tks').textContent=!S.token?'Il campo è vuoto':ok?'✅ Token salvato':'⚠️ Il browser non permette di salvare (navigazione privata?). Vale finché l’app resta aperta.'};$('#v3').insertAdjacentHTML('beforeend','<br><br><div class="card"><b>Voce e microfono</b><small>Con il token, NEURA usa il worker (Groq): voce più naturale e riconoscimento più preciso. Se non risponde, usa quelli del telefono.</small><label class="mute" for="vk" style="margin-top:10px">Voce di NEURA</label><select id="vk"><option value="auto">Naturale (worker)</option><option value="phone">Del telefono</option></select><label class="mute" for="sk" style="margin-top:10px">Riconoscimento del parlato</label><select id="sk"><option value="auto">Whisper (worker)</option><option value="phone">Del telefono</option></select><label class="mute" for="rk" style="margin-top:10px">Velocità della voce</label><select id="rk"><option value="0.85">Più lenta (0.85×)</option><option value="1">Normale (1×)</option><option value="1.15">Più veloce (1.15×)</option></select><div class="tools"><button type="button" id="vtest">🔊 Prova la voce</button></div><small id="vks" role="status"></small></div>');
@@ -1058,7 +1090,7 @@ $('#vtest').onclick=async()=>{unlockAudio();ttsOff=0;const m=$('#vks');if(!S.tok
 try{const ok=await cloudSay('Hi, this is Neura. Nice to meet you!',1,id);m.textContent=ok?'✅ Voce naturale attiva':'Il browser ha bloccato l’audio: tocca di nuovo'}catch(e){m.textContent='Voce naturale non disponibile: '+(S.ttsErr||e.message)+'. Uso quella del telefono.'}};
 $('#v3').insertAdjacentHTML('beforeend','<br><br><label class="mute" for="vc">Voce del telefono</label><select id="vc"><option value="">Automatica</option>'+(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^en/i.test(v.lang)).map(v=>`<option value="${esc(v.voiceURI)}" ${v.voiceURI===S.voice?'selected':''}>${esc(v.name)} (${v.lang})</option>`).join('')+'</select>');$('#vc').onchange=e=>{S.voice=e.target.value;save();say('Hi, this is how I sound.',idle)};langs();$('#lv').onchange=e=>{S.level=e.target.value;save()};const gl=$('#gl');if(gl)gl.onchange=e=>{S.goal=+e.target.value;save()}}
 const TABS=[['Parla','M4 5h16v11H9l-5 4z'],['Lezioni','M4 4h7v16H4zM13 4h7v16h-7z'],['Ripasso','M20 12a8 8 0 1 1-3-6M18 2v5h-5'],['Tu','M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c1-8 15-8 16 0']];
-const VERS=[[22.3,'Percorso personale dopo il test: 10 lezioni scelte su livello, lacune del test, errori e obiettivo; Test di livello al primo avvio, richiamabile da Tu; Versione accanto al logo con controllo aggiornamenti, avviso di nuova versione e aggiornamento che svuota la cache; scheda di installazione in cima alla Home; Nuovo logo nell’intestazione della Home; Nuova icona e nome NEURA, English in real situations; Più sicurezza dei dati: copia automatica giornaliera, ripristino se i dati si rovinano e avviso se il salvataggio non riesce; Piano di oggi in Home: trappola, ripasso, lezione sui tuoi punti deboli e conversazione in circa 10 minuti; Tocca una parola nelle risposte di NEURA per tradurla, ascoltarla e salvarla; consiglio dell’allenatore a fine sessione; 3 nuove scene; +31 trappole (77 in tutto) e +16 lezioni (75 in tutto); quiz a 6 domande in ogni lezione e correzioni a 25 spiegazioni e domande ambigue'],[22.2,'Un solo file: npm run build crea dist/index.html con immagini, icone e manifest incorporati; immagini in WebP (da 950 a 280 KB)'],[22.1,'Trappole italiano→inglese: trappola del giorno in Home, allenamento da 5, 46 falsi amici e calchi, errori nel Ripasso, NEURA li riconosce e ti dà occasioni per usarli'],[22.0,'Nuova identità: carta e inchiostro, inglese in serif e italiano in sans, correzioni a penna rossa, logo e sfera nuovi, Home con le scene in primo piano, settimana nell’obiettivo'],[21.7,'Ripasso: max 10 parole nuove al giorno, carte sbagliate in fondo alla coda, direzione IT→EN dal livello 3; dati più al sicuro (storage persistente, promemoria backup); server con compressione, cache e CSP; service worker corretto'],[21.6,'Voce più reattiva: l’audio parte appena è pronto il primo pezzo e nei dialoghi di Ascolto la battuta successiva si carica mentre ascolti la corrente'],[21.5,'Categoria dell’errore nelle correzioni, “Da rinforzare” in Tu, lezione consigliata in Home, errori dei quiz nel Ripasso'],[21.4,'Ripetila con allineamento parola per parola (segnala la parola sbagliata), lezione completata solo con quiz o chat, punteggi quiz salvati, lezioni ordinate per livello, doppione “Dal medico” eliminato, backup ripulito dopo l’importazione'],[21.3,'Grammatica approfondita: +23 lezioni A1–C1'],[21.2,'Risposte più naturali e correzioni più rigorose'],[21.1,'SRS approfondito: intervalli 1-2-4-7-14-30, Ancora no soft, Bene/Facile, stats oggi/nuove/in corso/imparate'],[21,'Errori in SRS, memoria più lunga + fatti personali, velocità voce, timeline 7 giorni, nuove lezioni, empty state e offline migliorati'],[20,'Livello Groq portato da v12: voce naturale, riconoscimento Whisper con ripiego sul telefono, Ripetila con “ho sentito”, dialoghi di Ascolto a due voci'],[15,'Risposte dalla corsia veloce e secondo tentativo automatico se la rete cade'],[14,'Pagina Lezioni ridisegnata con nuove foto'],[13,'Lezioni con card fotografiche e avanzamento'],[12,'Nuova grafica homepage e chat con card fotografiche, avatar Neura, chip rapidi e sfera vocale viola'],[11,'Risposte più leggere e tempo di risposta visibile'],[10,'Scheda Tu vuota: riparazione dei dati salvati'],[9,'Deploy su Render corretto'],[8,'Installazione sul telefono'],[7,'Nuova barra inferiore, Incolla token, parole cancellabili, correzione di due blocchi'],[6,'Ripresa della conversazione, backup dei progressi, storico versioni'],[5,'Personaggio animato, scena inventata, obiettivo di oggi'],[4,'Campo token in cima con conferma'],[3,'Resoconto, ripasso a intervalli, percorsi, scelta voce'],[2,'Nuova grafica, missioni, Aiutami, Ripetila'],[1,'Prima versione per GitHub Pages']];
+const VERS=[[22.6,'Ponte con Jarvis v2: riepilogo aggiornato appena salvi, esito delle azioni, Jarvis può aprire una scena precisa del roleplay'],[22.5,'Versione hub: collegamento con Jarvis (Super AI Hub) già presente, nessun altro cambiamento'],[22.4,'Collegamento con Jarvis (Super AI Hub): riepilogo in sola lettura e apertura delle schermate; Cammino completo dal tuo livello fino a C1: tappe per livello con verifica da 10 domande che fa salire di livello; Percorso personale dopo il test: 10 lezioni scelte su livello, lacune del test, errori e obiettivo; Test di livello al primo avvio, richiamabile da Tu; Versione accanto al logo con controllo aggiornamenti, avviso di nuova versione e aggiornamento che svuota la cache; scheda di installazione in cima alla Home; Nuovo logo nell’intestazione della Home; Nuova icona e nome NEURA, English in real situations; Più sicurezza dei dati: copia automatica giornaliera, ripristino se i dati si rovinano e avviso se il salvataggio non riesce; Piano di oggi in Home: trappola, ripasso, lezione sui tuoi punti deboli e conversazione in circa 10 minuti; Tocca una parola nelle risposte di NEURA per tradurla, ascoltarla e salvarla; consiglio dell’allenatore a fine sessione; 3 nuove scene; +31 trappole (77 in tutto) e +16 lezioni (75 in tutto); quiz a 6 domande in ogni lezione e correzioni a 25 spiegazioni e domande ambigue'],[22.2,'Un solo file: npm run build crea dist/index.html con immagini, icone e manifest incorporati; immagini in WebP (da 950 a 280 KB)'],[22.1,'Trappole italiano→inglese: trappola del giorno in Home, allenamento da 5, 46 falsi amici e calchi, errori nel Ripasso, NEURA li riconosce e ti dà occasioni per usarli'],[22.0,'Nuova identità: carta e inchiostro, inglese in serif e italiano in sans, correzioni a penna rossa, logo e sfera nuovi, Home con le scene in primo piano, settimana nell’obiettivo'],[21.7,'Ripasso: max 10 parole nuove al giorno, carte sbagliate in fondo alla coda, direzione IT→EN dal livello 3; dati più al sicuro (storage persistente, promemoria backup); server con compressione, cache e CSP; service worker corretto'],[21.6,'Voce più reattiva: l’audio parte appena è pronto il primo pezzo e nei dialoghi di Ascolto la battuta successiva si carica mentre ascolti la corrente'],[21.5,'Categoria dell’errore nelle correzioni, “Da rinforzare” in Tu, lezione consigliata in Home, errori dei quiz nel Ripasso'],[21.4,'Ripetila con allineamento parola per parola (segnala la parola sbagliata), lezione completata solo con quiz o chat, punteggi quiz salvati, lezioni ordinate per livello, doppione “Dal medico” eliminato, backup ripulito dopo l’importazione'],[21.3,'Grammatica approfondita: +23 lezioni A1–C1'],[21.2,'Risposte più naturali e correzioni più rigorose'],[21.1,'SRS approfondito: intervalli 1-2-4-7-14-30, Ancora no soft, Bene/Facile, stats oggi/nuove/in corso/imparate'],[21,'Errori in SRS, memoria più lunga + fatti personali, velocità voce, timeline 7 giorni, nuove lezioni, empty state e offline migliorati'],[20,'Livello Groq portato da v12: voce naturale, riconoscimento Whisper con ripiego sul telefono, Ripetila con “ho sentito”, dialoghi di Ascolto a due voci'],[15,'Risposte dalla corsia veloce e secondo tentativo automatico se la rete cade'],[14,'Pagina Lezioni ridisegnata con nuove foto'],[13,'Lezioni con card fotografiche e avanzamento'],[12,'Nuova grafica homepage e chat con card fotografiche, avatar Neura, chip rapidi e sfera vocale viola'],[11,'Risposte più leggere e tempo di risposta visibile'],[10,'Scheda Tu vuota: riparazione dei dati salvati'],[9,'Deploy su Render corretto'],[8,'Installazione sul telefono'],[7,'Nuova barra inferiore, Incolla token, parole cancellabili, correzione di due blocchi'],[6,'Ripresa della conversazione, backup dei progressi, storico versioni'],[5,'Personaggio animato, scena inventata, obiettivo di oggi'],[4,'Campo token in cima con conferma'],[3,'Resoconto, ripasso a intervalli, percorsi, scelta voce'],[2,'Nuova grafica, missioni, Aiutami, Ripetila'],[1,'Prima versione per GitHub Pages']];
 function extras(){const p=S.perf;if(p)$('#v3 h1').insertAdjacentHTML('afterend','<div class="card"><b>Ultima risposta: '+esc(p.s)+' s</b><small>Motore: '+esc((p.provider?p.provider+' · ':'')+p.model)+'</small>'+(p.failed||[]).map(x=>'<small>Fallito prima: '+esc(String(x).slice(0,140))+'</small>').join('')+'</div>');$('#v3').insertAdjacentHTML('beforeend','<br><br><div class="card"><b>Backup</b><small>Parole, correzioni e progressi. Il token non è incluso.</small><div class="tools"><button id="exp">Scarica backup</button><button id="expw" type="button">Esporta lista parole</button><label for="imp" style="min-height:44px;padding:10px 14px;border-radius:16px;background:var(--soft);font-size:14px">Importa backup</label><input id="imp" type="file" accept=".json,application/json" hidden></div><small id="bks" role="status"></small></div><details class="card"><summary style="min-height:44px"><b>Versioni</b></summary>'+VERS.map(v=>'<p><b>Versione '+v[0]+'</b><small>'+(v[0]>=22.1?19:v[0]>=21.2?18:v[0]>6?17:16)+' dicembre 2026 · '+v[1]+'</small></p>').join('')+'</details>');
 $('#exp').onclick=()=>{const {token,...d}=S,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='neura-backup-'+today()+'.json';a.click();S.lastBackup=today();save()};
 $('#expw').onclick=()=>{
@@ -1100,7 +1132,7 @@ async function checkUpdate(manual){
   try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{});
     const r=await fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;
     const m=(await r.text()).match(/const VERSION='([\d.]+)'/);
-    if(m&&m[1]!==VERSION)offerReload(m[1]);else if(manual)toast('NEURA è aggiornata (v'+VERSION+')',{success:true})
+    if(m&&m[1]!==VERSION)offerReload(m[1]);else if(manual)toast('NEURA è aggiornata (v'+VLABEL+')',{success:true})
   }catch(_){if(manual)toast('Non riesco a controllare gli aggiornamenti')}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-upd]'))checkUpdate(true);else if(e.target.closest('[data-reload]'))hardReload();else if(e.target.closest('[data-closeupd]'))e.target.closest('.updbar').remove()});
 {const had=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
@@ -1120,4 +1152,124 @@ if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch((
 
 
 
-</script></body></html>
+</script><script>/* Super AI Hub — ponte con Jarvis (v2): riepilogo in sola lettura e azioni che aprono solo schermate */
+(function(){
+(function () {
+  "use strict";
+  if (window.HubBridge && window.HubBridge.v >= 2) return;
+  var NS = "hub:", MAX_SNAP = 8000, HEARTBEAT = 60000, DEBOUNCE = 2000, RETRIES = 8, RETRY_MS = 500;
+  var has = Object.prototype.hasOwnProperty;
+  function clean(v, d) {
+    d = d || 0;
+    var t = typeof v;
+    if (v == null) return null;
+    if (t === "string") return v.slice(0, 200);
+    if (t === "boolean") return v;
+    if (t === "number") return isFinite(v) ? v : null;
+    if (d >= 2) return null;
+    if (Array.isArray(v)) return v.slice(0, 20).map(function (x) { return clean(x, d + 1); });
+    if (t === "object") {
+      var o = {};
+      Object.keys(v).slice(0, 20).forEach(function (k) {
+        if (k === "__proto__" || k === "constructor" || k === "prototype") return;
+        o[k.slice(0, 40)] = clean(v[k], d + 1);
+      });
+      return o;
+    }
+    return null;
+  }
+  function put(key, obj) { try { localStorage.setItem(NS + HB.app + ":" + key, JSON.stringify(obj)); } catch (e) {} }
+  var HB = (window.HubBridge = {
+    v: 2, app: null, appVersion: null, handlers: {}, snap: null, _last: "", _lastT: 0, _timer: 0, _hooked: false,
+    register: function (app, opts) {
+      opts = opts || {};
+      HB.app = app; HB.appVersion = opts.version || null;
+      HB.handlers = opts.actions || {}; HB.snap = opts.snapshot || null;
+      put("manifest", { v: 2, t: Date.now(), app: app, appVersion: HB.appVersion, actions: Object.keys(HB.handlers) });
+      HB.publish(true);
+      HB.hook();
+      document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") HB.publish(true); });
+      window.addEventListener("pagehide", function () { HB.publish(true); });
+      setInterval(function () { HB.publish(false); }, 15000);
+      HB.runFromURL();
+    },
+    publish: function (force) {
+      try {
+        if (!HB.app || typeof HB.snap !== "function") return;
+        var data = HB.snap(), s = JSON.stringify(data), now = Date.now();
+        if (s.length > MAX_SNAP) { console.warn("[hub-bridge] riepilogo troppo grande (" + s.length + " B): non pubblicato"); return; }
+        if (!force && s === HB._last && now - HB._lastT < HEARTBEAT) return;
+        HB._last = s; HB._lastT = now;
+        put("snapshot", { v: 2, t: now, app: HB.app, appVersion: HB.appVersion, data: data });
+      } catch (e) {}
+    },
+    touch: function () { clearTimeout(HB._timer); HB._timer = setTimeout(function () { HB.publish(false); }, DEBOUNCE); },
+    hook: function () {
+      if (HB._hooked) return; HB._hooked = true;
+      try {
+        var P = Storage.prototype, setI = P.setItem, remI = P.removeItem;
+        P.setItem = function (k) { var r = setI.apply(this, arguments); if (this === window.localStorage && String(k).indexOf(NS) !== 0) HB.touch(); return r; };
+        P.removeItem = function (k) { var r = remI.apply(this, arguments); if (this === window.localStorage && String(k).indexOf(NS) !== 0) HB.touch(); return r; };
+      } catch (e) {}
+    },
+    report: function (a, p, ok, err) {
+      put("last_action", { t: Date.now(), action: a, params: p, ok: !!ok, error: err || null });
+      try { window.dispatchEvent(new CustomEvent("hub:action", { detail: { action: a, params: p, ok: !!ok, error: err || null } })); } catch (e) {}
+      if (!ok) console.warn("[hub-bridge]", a, err);
+    },
+    dispatch: function (a, p, done) {
+      var n = 0, fin = function () { if (typeof done === "function") { try { done(); } catch (e) {} } };
+      (function attempt() {
+        var h = has.call(HB.handlers, a) ? HB.handlers[a] : null;
+        if (typeof h !== "function") { HB.report(a, p, false, "azione sconosciuta"); return fin(); }
+        var res;
+        try { res = h(p); }
+        catch (e) { if (++n < RETRIES) return setTimeout(attempt, RETRY_MS); HB.report(a, p, false, String((e && e.message) || e)); return fin(); }
+        if (res === false) { if (++n < RETRIES) return setTimeout(attempt, RETRY_MS); HB.report(a, p, false, "app non pronta"); return fin(); }
+        HB.report(a, p, true); fin();
+      })();
+    },
+    runFromURL: function () {
+      var q = new URLSearchParams(location.search), a = q.get("hub_action");
+      if (!a) return;
+      var raw = q.get("hub_params") || "{}", p = {};
+      if (raw.length <= 2000) { try { p = clean(JSON.parse(raw)) || {}; } catch (e) {} }
+      // i parametri si tolgono dall'URL solo a azione conclusa: se l'app si ricarica prima (es. il service worker prende il controllo), l'azione riparte
+      var strip = function () {
+        try {
+          var u = new URL(location.href);
+          u.searchParams.delete("hub_action"); u.searchParams.delete("hub_params");
+          history.replaceState(null, "", u.pathname + u.search + u.hash);
+        } catch (e) {}
+      };
+      var run = function () { HB.dispatch(a, p, strip); };
+      if (document.readyState === "complete") setTimeout(run, 300);
+      else window.addEventListener("load", function () { setTimeout(run, 300); });
+    }
+  });
+})();
+
+  function J(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+  HubBridge.register("neura",{
+    version:(typeof VLABEL!=="undefined"?VLABEL:null),
+    snapshot:function(){
+      var s=J("neura7",{});
+      return {lingua:s.lang||"it",livello:s.level||"A2",parole_salvate:(s.words||[]).length,errori_da_rinforzare:(s.errors||[]).length,turni_totali:s.turns||0,lezioni_completate:Object.keys(s.done||{}).length};
+    },
+    actions:{
+      start_roleplay:function(p){
+        go(0);
+        var k=p&&typeof p.scene==="string"?p.scene:"";
+        if(!k||!Object.prototype.hasOwnProperty.call(SC,k)||k==="custom")return;
+        var b=[].slice.call(document.querySelectorAll("#v0 [data-s]")).filter(function(x){return x.getAttribute("data-s")===k})[0];
+        if(!b)return false;
+        b.click();
+      },
+      open_lessons:function(){go(1);},
+      open_review:function(){go(2);},
+      open_profile:function(){go(3);}
+    }
+  });
+})();
+</script>
+</body></html>
