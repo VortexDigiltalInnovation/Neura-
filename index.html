@@ -227,14 +227,25 @@ const SC={'free talk':['Due chiacchiere','Hey, good to hear you! How was your da
 'phone call':['Telefonata','Hello, this is Emma speaking. How can I help you?','',280,'Emma, al telefono',['Presenta il motivo della chiamata','Chiedi di ripetere','Fissa un appuntamento']],
 'shopping':['Shopping','Hi there! Let me know if you need any help finding something.','',28,'Chloe, commessa',['Chiedi una taglia','Chiedi il prezzo','Chiedi di provare un capo']]};
 let S={lang:'it',level:'A2',words:[],errors:[],turns:0,done:{}};
-try{const o=localStorage.getItem('neura7');if(o)S={...S,...JSON.parse(o)};else{const p=JSON.parse(localStorage.getItem('neura6')||'{}');S.words=p.words||JSON.parse(localStorage.getItem('neura-vocab')||'[]');S.level=p.level||'A2'}}catch(e){}
+let RECOVERED=false;
+try{let o=localStorage.getItem('neura7');if(o){try{JSON.parse(o)}catch(_){const sn=localStorage.getItem('neura7-snap');if(sn){JSON.parse(sn);o=sn;RECOVERED=true}}}if(o)S={...S,...JSON.parse(o)};else{const p=JSON.parse(localStorage.getItem('neura6')||'{}');S.words=p.words||JSON.parse(localStorage.getItem('neura-vocab')||'[]');S.level=p.level||'A2'}}catch(e){}
 const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{},arr=x=>Array.isArray(x)?x:[];
 function normalizeState(){S=obj(S);S.errors=arr(S.errors).filter(e=>e&&typeof e.good==='string').map(e=>({...e,cat:typeof e.cat==='string'?e.cat:''}));S.words=arr(S.words).filter(w=>w&&w.en).map(w=>({en:String(w.en),it:String(w.it||''),box:+w.box||0,due:w.due||'',ok:!!w.ok,seen:!!w.seen||(+w.box>0)||!!w.ok}));S.done=obj(S.done);S.count=obj(S.count);S.days=arr(S.days);S.turns=+S.turns||0;S.sessions=arr(S.sessions).slice(-20);if(![5,10,20].includes(+S.goal))S.goal=10;S.facts=arr(S.facts).filter(f=>typeof f==='string').slice(-12);if(![0.85,1,1.15].includes(+S.rate))S.rate=1;S.qz=obj(S.qz);S.newToday=obj(S.newToday);S.traps=obj(S.traps);S.trapToday=obj(S.trapToday);if(typeof S.lastBackup!=='string')S.lastBackup='';
 if(!['A0','A1','A2','B1','B2','C1'].includes(S.level))S.level='A2';if(S.lang!=='en')S.lang='it';if(typeof S.token!=='string')S.token='';if(S.tts!=='phone')S.tts='auto';if(S.stt!=='phone')S.stt='auto';
 if(!(S.last&&Array.isArray(S.last.hist)&&S.last.hist.length&&S.last.hist.every(m=>m&&typeof m.content==='string')))delete S.last}
 normalizeState();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
-const save=()=>{try{localStorage.setItem('neura7',JSON.stringify(S))}catch(e){}};
+const save=()=>{
+  try{
+    const d=new Date().toLocaleDateString('sv');
+    if(localStorage.getItem('neura7-snapd')!==d){
+      // v22.3: una volta al giorno conserva l'ultima versione valida, per poter ripartire se i dati si rovinano
+      try{const old=localStorage.getItem('neura7');if(old){JSON.parse(old);localStorage.setItem('neura7-snap',old)}localStorage.setItem('neura7-snapd',d)}catch(_){}
+    }
+    localStorage.setItem('neura7',JSON.stringify(S));save.failed=0;
+  }catch(e){
+    if(!save.failed){save.failed=1;try{toast('Non riesco a salvare i progressi su questo dispositivo. Scarica un backup dalla scheda Tu.',{ms:6000})}catch(_){}}
+  }};
 let scene='free talk',lessonId=null,hist=[],lesson='',live=false,busy=false,rec=null,turn=0;
 const orb=$('#orb'),chat=$('#chat');
 function langs(){document.querySelectorAll('.lg').forEach(x=>x.innerHTML='<span class="mute">Correzioni in</span>'+[['it','Italiano'],['en','English']].map(([k,v])=>`<button type="button" data-lang="${k}" aria-pressed="${S.lang===k}" class="${S.lang===k?'on':''}" aria-label="Correzioni in ${v}">${x.closest('#talk')?k.toUpperCase():v}</button>`).join(''))}
@@ -609,7 +620,7 @@ function planCelebrate(){const st=planSteps();if(st.every(x=>x.ok)&&S.planCele!=
 function home(){const h=new Date().getHours(),greet=h<5?'Buonanotte':h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera';
 const resume=S.last?'<button class="card resume-card" data-resume="1"><img class="resume-avatar" src="./assets/avatar_neura.webp" alt="Neura"><span><b>Continua da dove eri</b><small>'+esc(S.last.hist[S.last.hist.length-1].content.slice(0,68))+'</small></span></button>':'';
 const scenes=Object.entries(SC).filter(([k])=>k!=='custom').map(([k,v])=>SG[k]?`<button class="place" style="background-image:url('${SG[k]}')" data-s="${k}"><span><b>${v[0]}</b><small>${v[4]} · ${v[5].length} obiettivi</small></span></button>`:`<button class="place noimg" style="--c:${v[3]}" data-s="${k}"><span><b>${v[0]}</b><small>${v[4]} · ${v[5].length} obiettivi</small></span></button>`).join('');
-$('#v0').innerHTML=`<div class="brand">${LOGO}<b>neura</b><small>${greet}</small></div><h1>Dove parliamo <em>oggi</em>?</h1>`+goalCard()+planCard()+trapCard()+resume+`<p class="eyebrow">Scegli una scena</p><div class="places">${scenes}</div><form class="card" id="cf"><label class="scene-label" for="cs"><span class="scene-spark">✦</span><b>Inventa uno scenario</b></label><div class="row" style="margin-top:10px"><input id="cs" required maxlength="160" placeholder="Es. dal meccanico, in farmacia…" style="background:var(--bg)"><button class="pri">Vai</button></div></form><button type="button" class="card" data-open-listen="1" style="text-align:left"><b>${ico('head')}Ascolto</b><small>Ascolta e verifica cosa hai capito</small></button>`+backupCard();planCelebrate()}
+$('#v0').innerHTML=`<div class="brand">${LOGO}<b>neura</b><small>${greet}</small></div><h1>Dove parliamo <em>oggi</em>?</h1>`+goalCard()+planCard()+trapCard()+resume+`<p class="eyebrow">Scegli una scena</p><div class="places">${scenes}</div><form class="card" id="cf"><label class="scene-label" for="cs"><span class="scene-spark">✦</span><b>Inventa uno scenario</b></label><div class="row" style="margin-top:10px"><input id="cs" required maxlength="160" placeholder="Es. dal meccanico, in farmacia…" style="background:var(--bg)"><button class="pri">Vai</button></div></form><button type="button" class="card" data-open-listen="1" style="text-align:left"><b>${ico('head')}Ascolto</b><small>Ascolta e verifica cosa hai capito</small></button>`+backupCard();planCelebrate();if(RECOVERED){RECOVERED=false;save();toast('Dati ripristinati dall’ultima copia automatica',{success:true,ms:5000})}}
 let ses={n:0,fix:[],done:false};
 function start(id,opener){ses={n:0,fix:[],done:false,allDone:false};busy=false;stop();scene=id;const v=SC[id];document.documentElement.style.setProperty('--h',v[3]);$('#face').src='./assets/avatar_neura.webp';$('#who').textContent=v[4].split(',')[0];$('#where').textContent=v[0];$('#goals').innerHTML=v[5].map(g=>`<button type="button" data-starter="${esc(g)}">${esc(g)}</button>`).join('');$('#hints').innerHTML='';hints=[];chat.innerHTML='';const o=opener||v[1];add(esc(o)+tools(o));hist=[{role:'assistant',content:o}];$('#talk').classList.add('on')}
 $('#v0').onclick=e=>{const tb=e.target.closest('[data-tans]');if(tb){answerTrap(tb);refreshPlan();return}const sb=e.target.closest('[data-say]');if(sb){stop();say(sb.dataset.say,idle);return}if(e.target.closest('[data-open-listen]')){go(1);listenView();return}if(e.target.closest('[data-resume]')&&!busy){const l=S.last;if(l.custom){SC.custom=l.custom.sc;ROLES.custom=l.custom.role}start(l.scene);lesson=l.lesson||'';chat.innerHTML='';hist=l.hist.slice();hist.forEach(m=>add(esc(m.content)+(m.role==='user'?'':tools(m.content)),m.role==='user'?'b me':'b'));return}const b=e.target.closest('[data-s]');if(b&&!busy){lesson='';lessonId=null;start(b.dataset.s);say(SC[scene][1],idle)}};
@@ -979,7 +990,7 @@ $('#vtest').onclick=async()=>{unlockAudio();ttsOff=0;const m=$('#vks');if(!S.tok
 try{const ok=await cloudSay('Hi, this is Neura. Nice to meet you!',1,id);m.textContent=ok?'✅ Voce naturale attiva':'Il browser ha bloccato l’audio: tocca di nuovo'}catch(e){m.textContent='Voce naturale non disponibile: '+(S.ttsErr||e.message)+'. Uso quella del telefono.'}};
 $('#v3').insertAdjacentHTML('beforeend','<br><br><label class="mute" for="vc">Voce del telefono</label><select id="vc"><option value="">Automatica</option>'+(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^en/i.test(v.lang)).map(v=>`<option value="${esc(v.voiceURI)}" ${v.voiceURI===S.voice?'selected':''}>${esc(v.name)} (${v.lang})</option>`).join('')+'</select>');$('#vc').onchange=e=>{S.voice=e.target.value;save();say('Hi, this is how I sound.',idle)};langs();$('#lv').onchange=e=>{S.level=e.target.value;save()};const gl=$('#gl');if(gl)gl.onchange=e=>{S.goal=+e.target.value;save()}}
 const TABS=[['Parla','M4 5h16v11H9l-5 4z'],['Lezioni','M4 4h7v16H4zM13 4h7v16h-7z'],['Ripasso','M20 12a8 8 0 1 1-3-6M18 2v5h-5'],['Tu','M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c1-8 15-8 16 0']];
-const VERS=[[22.3,'Piano di oggi in Home: trappola, ripasso, lezione sui tuoi punti deboli e conversazione in circa 10 minuti; Tocca una parola nelle risposte di NEURA per tradurla, ascoltarla e salvarla; consiglio dell’allenatore a fine sessione; 3 nuove scene; +31 trappole (77 in tutto) e +16 lezioni (75 in tutto); quiz a 6 domande in ogni lezione e correzioni a 25 spiegazioni e domande ambigue'],[22.2,'Un solo file: npm run build crea dist/index.html con immagini, icone e manifest incorporati; immagini in WebP (da 950 a 280 KB)'],[22.1,'Trappole italiano→inglese: trappola del giorno in Home, allenamento da 5, 46 falsi amici e calchi, errori nel Ripasso, NEURA li riconosce e ti dà occasioni per usarli'],[22.0,'Nuova identità: carta e inchiostro, inglese in serif e italiano in sans, correzioni a penna rossa, logo e sfera nuovi, Home con le scene in primo piano, settimana nell’obiettivo'],[21.7,'Ripasso: max 10 parole nuove al giorno, carte sbagliate in fondo alla coda, direzione IT→EN dal livello 3; dati più al sicuro (storage persistente, promemoria backup); server con compressione, cache e CSP; service worker corretto'],[21.6,'Voce più reattiva: l’audio parte appena è pronto il primo pezzo e nei dialoghi di Ascolto la battuta successiva si carica mentre ascolti la corrente'],[21.5,'Categoria dell’errore nelle correzioni, “Da rinforzare” in Tu, lezione consigliata in Home, errori dei quiz nel Ripasso'],[21.4,'Ripetila con allineamento parola per parola (segnala la parola sbagliata), lezione completata solo con quiz o chat, punteggi quiz salvati, lezioni ordinate per livello, doppione “Dal medico” eliminato, backup ripulito dopo l’importazione'],[21.3,'Grammatica approfondita: +23 lezioni A1–C1'],[21.2,'Risposte più naturali e correzioni più rigorose'],[21.1,'SRS approfondito: intervalli 1-2-4-7-14-30, Ancora no soft, Bene/Facile, stats oggi/nuove/in corso/imparate'],[21,'Errori in SRS, memoria più lunga + fatti personali, velocità voce, timeline 7 giorni, nuove lezioni, empty state e offline migliorati'],[20,'Livello Groq portato da v12: voce naturale, riconoscimento Whisper con ripiego sul telefono, Ripetila con “ho sentito”, dialoghi di Ascolto a due voci'],[15,'Risposte dalla corsia veloce e secondo tentativo automatico se la rete cade'],[14,'Pagina Lezioni ridisegnata con nuove foto'],[13,'Lezioni con card fotografiche e avanzamento'],[12,'Nuova grafica homepage e chat con card fotografiche, avatar Neura, chip rapidi e sfera vocale viola'],[11,'Risposte più leggere e tempo di risposta visibile'],[10,'Scheda Tu vuota: riparazione dei dati salvati'],[9,'Deploy su Render corretto'],[8,'Installazione sul telefono'],[7,'Nuova barra inferiore, Incolla token, parole cancellabili, correzione di due blocchi'],[6,'Ripresa della conversazione, backup dei progressi, storico versioni'],[5,'Personaggio animato, scena inventata, obiettivo di oggi'],[4,'Campo token in cima con conferma'],[3,'Resoconto, ripasso a intervalli, percorsi, scelta voce'],[2,'Nuova grafica, missioni, Aiutami, Ripetila'],[1,'Prima versione per GitHub Pages']];
+const VERS=[[22.3,'Più sicurezza dei dati: copia automatica giornaliera, ripristino se i dati si rovinano e avviso se il salvataggio non riesce; Piano di oggi in Home: trappola, ripasso, lezione sui tuoi punti deboli e conversazione in circa 10 minuti; Tocca una parola nelle risposte di NEURA per tradurla, ascoltarla e salvarla; consiglio dell’allenatore a fine sessione; 3 nuove scene; +31 trappole (77 in tutto) e +16 lezioni (75 in tutto); quiz a 6 domande in ogni lezione e correzioni a 25 spiegazioni e domande ambigue'],[22.2,'Un solo file: npm run build crea dist/index.html con immagini, icone e manifest incorporati; immagini in WebP (da 950 a 280 KB)'],[22.1,'Trappole italiano→inglese: trappola del giorno in Home, allenamento da 5, 46 falsi amici e calchi, errori nel Ripasso, NEURA li riconosce e ti dà occasioni per usarli'],[22.0,'Nuova identità: carta e inchiostro, inglese in serif e italiano in sans, correzioni a penna rossa, logo e sfera nuovi, Home con le scene in primo piano, settimana nell’obiettivo'],[21.7,'Ripasso: max 10 parole nuove al giorno, carte sbagliate in fondo alla coda, direzione IT→EN dal livello 3; dati più al sicuro (storage persistente, promemoria backup); server con compressione, cache e CSP; service worker corretto'],[21.6,'Voce più reattiva: l’audio parte appena è pronto il primo pezzo e nei dialoghi di Ascolto la battuta successiva si carica mentre ascolti la corrente'],[21.5,'Categoria dell’errore nelle correzioni, “Da rinforzare” in Tu, lezione consigliata in Home, errori dei quiz nel Ripasso'],[21.4,'Ripetila con allineamento parola per parola (segnala la parola sbagliata), lezione completata solo con quiz o chat, punteggi quiz salvati, lezioni ordinate per livello, doppione “Dal medico” eliminato, backup ripulito dopo l’importazione'],[21.3,'Grammatica approfondita: +23 lezioni A1–C1'],[21.2,'Risposte più naturali e correzioni più rigorose'],[21.1,'SRS approfondito: intervalli 1-2-4-7-14-30, Ancora no soft, Bene/Facile, stats oggi/nuove/in corso/imparate'],[21,'Errori in SRS, memoria più lunga + fatti personali, velocità voce, timeline 7 giorni, nuove lezioni, empty state e offline migliorati'],[20,'Livello Groq portato da v12: voce naturale, riconoscimento Whisper con ripiego sul telefono, Ripetila con “ho sentito”, dialoghi di Ascolto a due voci'],[15,'Risposte dalla corsia veloce e secondo tentativo automatico se la rete cade'],[14,'Pagina Lezioni ridisegnata con nuove foto'],[13,'Lezioni con card fotografiche e avanzamento'],[12,'Nuova grafica homepage e chat con card fotografiche, avatar Neura, chip rapidi e sfera vocale viola'],[11,'Risposte più leggere e tempo di risposta visibile'],[10,'Scheda Tu vuota: riparazione dei dati salvati'],[9,'Deploy su Render corretto'],[8,'Installazione sul telefono'],[7,'Nuova barra inferiore, Incolla token, parole cancellabili, correzione di due blocchi'],[6,'Ripresa della conversazione, backup dei progressi, storico versioni'],[5,'Personaggio animato, scena inventata, obiettivo di oggi'],[4,'Campo token in cima con conferma'],[3,'Resoconto, ripasso a intervalli, percorsi, scelta voce'],[2,'Nuova grafica, missioni, Aiutami, Ripetila'],[1,'Prima versione per GitHub Pages']];
 function extras(){const p=S.perf;if(p)$('#v3 h1').insertAdjacentHTML('afterend','<div class="card"><b>Ultima risposta: '+esc(p.s)+' s</b><small>Motore: '+esc((p.provider?p.provider+' · ':'')+p.model)+'</small>'+(p.failed||[]).map(x=>'<small>Fallito prima: '+esc(String(x).slice(0,140))+'</small>').join('')+'</div>');$('#v3').insertAdjacentHTML('beforeend','<br><br><div class="card"><b>Backup</b><small>Parole, correzioni e progressi. Il token non è incluso.</small><div class="tools"><button id="exp">Scarica backup</button><button id="expw" type="button">Esporta lista parole</button><label for="imp" style="min-height:44px;padding:10px 14px;border-radius:16px;background:var(--soft);font-size:14px">Importa backup</label><input id="imp" type="file" accept=".json,application/json" hidden></div><small id="bks" role="status"></small></div><details class="card"><summary style="min-height:44px"><b>Versioni</b></summary>'+VERS.map(v=>'<p><b>Versione '+v[0]+'</b><small>'+(v[0]>=22.1?19:v[0]>=21.2?18:v[0]>6?17:16)+' dicembre 2026 · '+v[1]+'</small></p>').join('')+'</details>');
 $('#exp').onclick=()=>{const {token,...d}=S,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='neura-backup-'+today()+'.json';a.click();S.lastBackup=today();save()};
 $('#expw').onclick=()=>{
@@ -991,7 +1002,7 @@ $('#expw').onclick=()=>{
   a.download='neura-parole-'+today()+'.txt';a.click();
   const s=$('#bks');if(s)s.textContent='✅ Parole esportate';
 };
-$('#imp').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.words)||!Array.isArray(d.errors))throw 0;S={...S,...d,token:S.token};normalizeState();save();me();extras();$('#bks').textContent='✅ Progressi ripristinati'}catch(_){$('#bks').textContent='File non valido: scegli un backup di NEURA'}}}
+$('#imp').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.words)||!Array.isArray(d.errors))throw 0;S={...S,...d,token:S.token};normalizeState();save();try{localStorage.setItem('neura7-snap',localStorage.getItem('neura7'))}catch(_){}me();extras();$('#bks').textContent='✅ Progressi ripristinati'}catch(_){$('#bks').textContent='File non valido: scegli un backup di NEURA'}}}
 function badge(){const n=S.errors.filter(errDue).length+dueWords().length,b=$('#nav').children[2];if(b){if(n){b.dataset.n=n>9?'9+':n;b.setAttribute('aria-label','Ripasso, '+n+' in scadenza')}else{delete b.dataset.n;b.setAttribute('aria-label','Ripasso')}}}
 function leave(){if(busy){ses={n:0,fix:[],done:false};busy=false}}
 function go(i){leave();setTimeout(()=>{badge();[...$('#nav').children].forEach((b,j)=>b.setAttribute('aria-current',j===i?'page':'false'))});$('#v'+i).scrollTop=0;stop();$('#talk').classList.remove('on');document.documentElement.style.setProperty('--h',255);document.querySelectorAll('.view').forEach((v,j)=>v.classList.toggle('on',i===j));[...$('#nav').children].forEach((b,j)=>b.classList.toggle('on',i===j));try{[home,lessonsView,review,me][i]();if(i===3)extras()}catch(err){$('#v'+i).innerHTML='<h1>Qualcosa non va</h1><div class="card">Fai uno screenshot di questo messaggio.<small>v'+VERSION+' · '+esc(err.message)+'</small></div>'}}
@@ -1021,61 +1032,4 @@ if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch((
 
 
 
-</script><script>/* Super AI Hub — ponte con Jarvis (v1): riepilogo in sola lettura e azioni che aprono solo schermate */
-(function(){
-(function () {
-  "use strict";
-  var NS = "hub:";
-  var HB = (window.HubBridge = {
-    app: null, handlers: {}, snap: null,
-    register: function (app, opts) {
-      opts = opts || {};
-      HB.app = app; HB.handlers = opts.actions || {}; HB.snap = opts.snapshot || null;
-      HB.publish();
-      document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") HB.publish(); });
-      window.addEventListener("pagehide", HB.publish);
-      setInterval(HB.publish, 30000);
-      HB.runFromURL();
-    },
-    publish: function () {
-      try {
-        if (!HB.app || typeof HB.snap !== "function") return;
-        localStorage.setItem(NS + HB.app + ":snapshot", JSON.stringify({ t: Date.now(), data: HB.snap() }));
-      } catch (e) {}
-    },
-    runFromURL: function () {
-      var q = new URLSearchParams(location.search), a = q.get("hub_action");
-      if (!a) return;
-      var p = {};
-      try { p = JSON.parse(q.get("hub_params") || "{}"); } catch (e) {}
-      try {
-        var u = new URL(location.href);
-        u.searchParams.delete("hub_action"); u.searchParams.delete("hub_params");
-        history.replaceState(null, "", u.pathname + u.search + u.hash);
-      } catch (e) {}
-      var run = function () {
-        var h = HB.handlers[a];
-        if (typeof h === "function") { try { h(p); } catch (e) { console.warn("[hub-bridge]", e); } }
-        else console.warn("[hub-bridge] azione sconosciuta:", a);
-      };
-      if (document.readyState === "complete") setTimeout(run, 300);
-      else window.addEventListener("load", function () { setTimeout(run, 300); });
-    }
-  });
-})();
-
-  function J(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
-  HubBridge.register("neura",{
-    snapshot:function(){
-      var s=J("neura7",{});
-      return {livello:s.level||"A2",parole_salvate:(s.words||[]).length,errori_da_rinforzare:(s.errors||[]).length,turni_totali:s.turns||0,lezioni_completate:Object.keys(s.done||{}).length};
-    },
-    actions:{
-      start_roleplay:function(){go(0);},
-      open_lessons:function(){go(1);},
-      open_review:function(){go(2);}
-    }
-  });
-})();
-</script>
-</body></html>
+</script></body></html>
