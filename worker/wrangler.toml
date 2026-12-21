@@ -1,0 +1,12 @@
+name = "neura-api"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "neura-db"
+database_id = "INCOLLA-QUI-L-ID-DEL-DATABASE"
+
+[vars]
+# Origine dell'app (GitHub Pages). Più origini separate da virgola. Lascia vuoto per accettarle tutte.
+ALLOWED_ORIGIN = ""

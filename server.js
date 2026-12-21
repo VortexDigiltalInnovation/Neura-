@@ -4,7 +4,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const PUBLIC = /^\/(index\.html|sw\.js|manifest\.json|icons\/[\w.-]+\.png|assets\/[\w.-]+\.(png|jpg|webp))$/;
 const TEXT = new Set(['.html', '.js', '.json']);
 // Se cambi l'indirizzo del worker in index.html, aggiornalo anche qui e nel <meta> CSP.
-const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' https://bitter-lab-755f.vortexdigitalinnovation.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'";
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' https://bitter-lab-755f.vortexdigitalinnovation.workers.dev https://neura-api.vortexdigitalinnovation.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'";
 const SECURITY = {
   'Content-Security-Policy': CSP,
   'X-Content-Type-Options': 'nosniff',

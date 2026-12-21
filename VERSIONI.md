@@ -1,4 +1,5 @@
 # NEURA · versioni
+- 23.0-percorso: Percorso guidato e account — accesso con nome utente e password (progressi sincronizzati su ogni dispositivo, codice di recupero, uso anche senza account); un solo percorso dal livello di partenza a C1 con programma del giorno, lezioni da rifare quando il quiz va male, lacune che spostano le lezioni in coda, verifiche di livello sbloccate da sole (anche anticipate se vai forte), registro «Come il programma si è adattato», stima dei tempi; coach AI che rilegge i progressi e scrive 6 esercizi sui tuoi errori reali; nuovo servizio worker/ (neura-api) per account e sincronizzazione
 - 22.7-hub: Gesto Indietro di Android — chiude la conversazione, torna alla Home, poi «Scorri ancora per uscire» (solo nell'app installata)
 - 22.6-hub: Ponte con Jarvis v2 — riepilogo aggiornato appena salvi, esito delle azioni, nuovi tentativi se l'app non è pronta, Jarvis può aprire una scena precisa del roleplay
 - 22.5-hub: Versione hub — collegamento con Jarvis (Super AI Hub) già presente, nessun altro cambiamento
