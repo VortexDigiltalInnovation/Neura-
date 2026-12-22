@@ -1,4 +1,4 @@
-const CACHE = 'neura-pages-23.6-guida';
+const CACHE = 'neura-pages-23.7-guida';
 const PRECACHE = [
   './',
   './index.html',
@@ -20,6 +20,7 @@ const PRECACHE = [
   './assets/card_lavoro.webp',
   './assets/card_quotidiano.webp',
   './assets/card_esami.webp',
+  './assets/card_colloquio.webp',
   './assets/card_medico.webp',
   './assets/card_telefono.webp',
   './assets/card_shopping.webp'
