@@ -1,4 +1,5 @@
 # NEURA · versioni
+- 23.8-guida: Foto delle scene Colloquio, Dal medico, Telefonata e Shopping con inquadratura più larga, coerente con le altre card
 - 23.7-guida: Foto per le scene Colloquio, Dal medico, Telefonata e Shopping (Colloquio non aveva ancora un’immagine)
 - 23.6-guida: 20 lezioni nuove (da 125 a 145): viaggi (informazioni turistiche, noleggio auto, modifica prenotazioni, cambio e pagamenti, annunci), lavoro (email, telefonate, scadenze, negoziazione, presentare dati), IELTS Writing Task 1, aggettivi + preposizione, prefissi negativi, verbi del discorso accademico, vita quotidiana (giornata, casa, raccontare, opinioni) e basi A1 (was/were, domande con How)
 - 23.5-guida: 20 lezioni nuove (da 105 a 125): A0 colori, famiglia, cibo; A1 this/that, ora, preposizioni di luogo; A2 pronomi possessivi, will, richieste cortesi; B1 so/such, prefer/would rather, both/either/neither, descrivere persone; B2 remember/stop/try, needn’t have, IELTS causa e conseguenza; C1 ellissi, futuro nel passato, speculare, essay con controargomento

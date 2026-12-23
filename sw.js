@@ -1,4 +1,4 @@
-const CACHE = 'neura-pages-23.7-guida';
+const CACHE = 'neura-pages-23.8-guida';
 const PRECACHE = [
   './',
   './index.html',
