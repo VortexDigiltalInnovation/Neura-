@@ -1,4 +1,5 @@
 # NEURA · versioni
+- 23.21-guida: Nell’orale il messaggio di errore distingue rete, permesso, microfono e silenzio
 - 23.20-guida: Modalità concentrata — finché il programma di oggi non è finito la Home mostra solo il percorso; si può uscire con un tocco
 - 23.19-guida: Lo scritto superato non scade finché l’orale non viene valutato
 - 23.18-guida: Il livello si certifica solo se l’orale è valutato dall’AI (rimossa la stima basata sul numero di parole)
