@@ -1,4 +1,8 @@
 # NEURA · versioni
+- 23.20-guida: Modalità concentrata — finché il programma di oggi non è finito la Home mostra solo il percorso; si può uscire con un tocco
+- 23.19-guida: Lo scritto superato non scade finché l’orale non viene valutato
+- 23.18-guida: Il livello si certifica solo se l’orale è valutato dall’AI (rimossa la stima basata sul numero di parole)
+- 23.17-guida: Correzioni — niente domande doppie negli esami, modifica parole toccando il testo, descrizione esame corretta, cache aggiornata, schema database completo
 - 23.16-guida: Pronuncia e accento — lab per italofoni (TH, H, ship/sheep, bad/bed, V/B, R, consonanti finali, schwa), minimal pairs, feedback con trappole tipiche, storico prove, scelta accento US/UK per TTS e riconoscimento
 - 23.15-guida: Valutazione oralità approfondita — prova orale obbligatoria dopo lo scritto in ogni esame di livello (45–60s, 4 criteri: compito, grammatica, lessico, fluidità, stima CEFR); storico orale; ripresa orale se scritto già superato; feedback IT + versione migliorata
 - 23.14-guida: Cammino fino a C1 con esami intermedi seri — 15 domande in 3 sezioni (grammatica, lessico, situazioni), soglia 80%, certificazione di livello e sblocco del successivo; cooldown 1 giorno se non superato; intro esame e riepilogo per sezione

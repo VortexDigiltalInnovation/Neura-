@@ -5,7 +5,11 @@ CREATE TABLE IF NOT EXISTS users (
   recovery TEXT NOT NULL,
   tver INTEGER NOT NULL DEFAULT 1,
   created INTEGER NOT NULL,
-  last_login INTEGER
+  last_login INTEGER,
+  app TEXT NOT NULL DEFAULT 'neura',
+  role TEXT NOT NULL DEFAULT 'user',
+  disabled INTEGER NOT NULL DEFAULT 0,
+  adult_at INTEGER
 );
 CREATE TABLE IF NOT EXISTS progress (
   user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,

@@ -9,7 +9,6 @@ export function makeDB() {
   const db = new DatabaseSync(':memory:');
   db.exec('PRAGMA foreign_keys = ON');
   db.exec(readFileSync(path.join(here, '..', 'schema.sql'), 'utf8'));
-  db.exec(readFileSync(path.join(here, '..', 'migrazione-002.sql'), 'utf8'));
   return {
     raw: db,
     prepare(sql) {

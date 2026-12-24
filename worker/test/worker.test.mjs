@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
 import worker from '../src/index.js';
 import { makeEnv } from './harness.mjs';
 
@@ -173,4 +175,15 @@ test('esportazione dei propri dati, senza password', async () => {
   const x = await call(env, 'GET', '/account/export', undefined, r.json.token);
   assert.equal(x.json.progress.data.xp, 5);
   assert.ok(!JSON.stringify(x.json).includes('pbkdf2'));
+});
+
+test('database esistente: la migrazione porta alle stesse colonne dello schema nuovo', () => {
+  const sql = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  const cols = (db) => db.prepare('PRAGMA table_info(users)').all().map((c) => c.name).sort();
+  const nuovo = new DatabaseSync(':memory:');
+  nuovo.exec(sql('schema.sql'));
+  const vecchio = new DatabaseSync(':memory:');
+  vecchio.exec('CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT, pass TEXT, recovery TEXT, tver INTEGER, created INTEGER, last_login INTEGER)');
+  vecchio.exec(sql('migrazione-002.sql'));
+  assert.deepEqual(cols(vecchio), cols(nuovo));
 });
