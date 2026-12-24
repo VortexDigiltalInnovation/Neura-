@@ -9,7 +9,9 @@ export function makeDB() {
   const db = new DatabaseSync(':memory:');
   db.exec('PRAGMA foreign_keys = ON');
   db.exec(readFileSync(path.join(here, '..', 'schema.sql'), 'utf8'));
+  db.exec(readFileSync(path.join(here, '..', 'migrazione-002.sql'), 'utf8'));
   return {
+    raw: db,
     prepare(sql) {
       const st = db.prepare(sql);
       let args = [];
@@ -24,5 +26,5 @@ export function makeDB() {
   };
 }
 export function makeEnv(extra = {}) {
-  return { DB: makeDB(), SESSION_SECRET: 'test-secret-test-secret-test-secret', AI_TOKEN: 'ai-token-123', ...extra };
+  return { DB: makeDB(), SESSION_SECRET: 'test-secret-test-secret-test-secret', AI_TOKEN: 'ai-token-123', INVITE_CODE: 'codice', ...extra };
 }

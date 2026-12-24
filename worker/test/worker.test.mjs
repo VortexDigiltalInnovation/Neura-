@@ -4,6 +4,7 @@ import worker from '../src/index.js';
 import { makeEnv } from './harness.mjs';
 
 const call = async (env, method, path, body, token, headers = {}) => {
+  if (path === '/auth/register') body = { adult: true, invite: 'codice', ...body };
   const res = await worker.fetch(new Request('https://x.test' + path, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...headers }, body: body === undefined ? undefined : JSON.stringify(body) }), env);
   return { status: res.status, json: await res.json().catch(() => null), headers: res.headers };
 };
@@ -14,7 +15,7 @@ test('registrazione, accesso e codice di recupero', async () => {
   assert.equal(r.status, 201);
   assert.equal(r.json.user.username, 'marco_1');
   assert.match(r.json.recovery, /^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/);
-  assert.equal(r.json.aiToken, 'ai-token-123');
+  assert.equal(r.json.aiToken, null); // un utente qualsiasi non riceve il token IA
   assert.equal(r.json.progress, null);
   const l = await call(env, 'POST', '/auth/login', { username: 'MARCO_1', password: 'password-lunga' });
   assert.equal(l.status, 200);
@@ -124,4 +125,52 @@ test('CORS: solo le origini ammesse', async () => {
 test('senza SESSION_SECRET il server rifiuta tutto', async () => {
   const env = makeEnv({ SESSION_SECRET: '' });
   assert.equal((await call(env, 'POST', '/auth/register', { username: 'abc', password: 'password-lunga' })).status, 500);
+});
+
+const reg = (env, username, extra = {}) => call(env, 'POST', '/auth/register', { username, password: 'password-lunga', ...extra });
+
+test('account separati per app', async () => {
+  const env = makeEnv();
+  assert.equal((await reg(env, 'mario')).status, 201);
+  const s = await reg(env, 'mario', { app: 'stylista' });
+  assert.equal(s.status, 201);
+  assert.equal(s.json.user.username, 'mario');
+  assert.equal((await reg(env, 'luca', { app: 'altra' })).status, 400);
+  const l = await call(env, 'POST', '/auth/login', { app: 'vortex', username: 'mario', password: 'password-lunga' });
+  assert.equal(l.status, 401);
+  const me = await call(env, 'GET', '/session', undefined, s.json.token);
+  assert.equal(me.json.app, 'stylista');
+});
+
+test('maggiore età e codice obbligatori, registrazione chiusa senza codice sul server', async () => {
+  assert.equal((await reg(makeEnv(), 'mario', { adult: false })).status, 400);
+  assert.equal((await reg(makeEnv(), 'mario', { invite: 'sbagliato' })).status, 403);
+  assert.equal((await reg(makeEnv({ INVITE_CODE: '' }), 'mario')).status, 503);
+});
+
+test('token IA solo al proprietario; disattivazione blocca sessione, accesso e recupero', async () => {
+  const env = makeEnv();
+  const boss = await reg(env, 'capo');
+  const guest = await reg(env, 'ospite');
+  env.DB.raw.exec("UPDATE users SET role = 'owner' WHERE username = 'capo'");
+  const owner = await call(env, 'GET', '/me', undefined, boss.json.token);
+  assert.equal(owner.json.aiToken, 'ai-token-123');
+  assert.equal((await call(env, 'GET', '/admin/users', undefined, guest.json.token)).status, 403);
+  const list = await call(env, 'GET', '/admin/users', undefined, boss.json.token);
+  const id = list.json.users.find((u) => u.username === 'ospite').id;
+  assert.equal((await call(env, 'POST', '/admin/disable', { id, disabled: true }, boss.json.token)).status, 200);
+  assert.equal((await call(env, 'GET', '/session', undefined, guest.json.token)).status, 401);
+  assert.equal((await call(env, 'POST', '/auth/login', { username: 'ospite', password: 'password-lunga' })).status, 403);
+  assert.equal((await call(env, 'POST', '/auth/reset', { username: 'ospite', password: 'nuova-password', recovery: guest.json.recovery })).status, 403);
+  const bossId = list.json.users.find((u) => u.username === 'capo').id;
+  assert.equal((await call(env, 'POST', '/admin/disable', { id: bossId, disabled: true }, boss.json.token)).status, 404);
+});
+
+test('esportazione dei propri dati, senza password', async () => {
+  const env = makeEnv();
+  const r = await reg(env, 'mario');
+  await call(env, 'PUT', '/sync', { base: 0, data: { xp: 5 } }, r.json.token);
+  const x = await call(env, 'GET', '/account/export', undefined, r.json.token);
+  assert.equal(x.json.progress.data.xp, 5);
+  assert.ok(!JSON.stringify(x.json).includes('pbkdf2'));
 });

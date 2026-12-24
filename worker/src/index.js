@@ -4,7 +4,7 @@
 // Variabili / segreti (vedi worker/README.md):
 //   DB              binding D1
 //   SESSION_SECRET  segreto lungo e casuale per firmare le sessioni (obbligatorio)
-//   AI_TOKEN        (opzionale) il token del worker AI: lo ricevono solo gli utenti autenticati
+//   AI_TOKEN        (opzionale) il token del worker AI: lo riceve SOLO il proprietario (role = 'owner')
 //   INVITE_CODE     (opzionale) se impostato, serve per creare un account
 //   ALLOWED_ORIGIN  (opzionale) origini ammesse, separate da virgola
 
@@ -13,6 +13,13 @@ const PBKDF2_ITERS = 100000; // massimo ammesso da Workers
 const SESSION_DAYS = 45;
 const MAX_DATA = 900000; // byte per i progressi di un utente
 const USER_RE = /^[a-z0-9][a-z0-9_.-]{2,23}$/;
+const APPS = ['neura', 'vortex', 'stylista', 'hub'];
+// Account separati per app. Il nome in tabella è "app:nome" (Neura resta senza prefisso: account esistenti validi).
+// USER_RE esclude ":", quindi un nome scelto dall'utente non può invadere un'altra app.
+const appOf = (a) => (a === undefined || a === null || a === '' ? 'neura' : APPS.includes(a) ? a : null);
+const dbName = (app, u) => (app === 'neura' ? u : app + ':' + u);
+const shown = (stored) => stored.slice(stored.indexOf(':') + 1);
+const aiFor = (env, user) => (user.role === 'owner' ? env.AI_TOKEN || null : null);
 
 const b64 = (buf) => { let s = ''; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); };
 const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -55,7 +62,7 @@ async function hmac(secret, data) {
   return new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(data)));
 }
 async function signSession(env, user) {
-  const payload = b64u(enc.encode(JSON.stringify({ u: user.id, v: user.tver, e: now() + SESSION_DAYS * 864e5 })));
+  const payload = b64u(enc.encode(JSON.stringify({ u: user.id, v: user.tver, a: user.app, e: now() + SESSION_DAYS * 864e5 })));
   return payload + '.' + b64u(await hmac(env.SESSION_SECRET, payload));
 }
 async function readSession(env, req) {
@@ -69,8 +76,8 @@ async function readSession(env, req) {
   let p;
   try { p = JSON.parse(new TextDecoder().decode(unb64u(payload))); } catch (_) { return null; }
   if (!p || p.e < now()) return null;
-  const user = await env.DB.prepare('SELECT id, username, tver FROM users WHERE id = ?').bind(p.u).first();
-  if (!user || user.tver !== p.v) return null;
+  const user = await env.DB.prepare('SELECT id, username, tver, app, role, disabled FROM users WHERE id = ?').bind(p.u).first();
+  if (!user || user.disabled || user.tver !== p.v) return null;
   return user;
 }
 
@@ -106,8 +113,8 @@ async function authPayload(env, user, extra = {}) {
   const prog = await env.DB.prepare('SELECT version, data, updated FROM progress WHERE user_id = ?').bind(user.id).first();
   return {
     token: await signSession(env, user),
-    user: { username: user.username },
-    aiToken: env.AI_TOKEN || null,
+    user: { username: shown(user.username), app: user.app, role: user.role },
+    aiToken: aiFor(env, user),
     progress: prog ? { version: prog.version, data: JSON.parse(prog.data), updated: prog.updated } : null,
     ...extra,
   };
@@ -129,29 +136,36 @@ export default {
       if (path === '/auth/register' && req.method === 'POST') {
         const b = await body(req); if (!b) return fail(env, req, 400, 'bad_json', 'Richiesta non valida');
         if (await limited(env, 'reg:' + ip, 10, 3600e3)) return fail(env, req, 429, 'rate', 'Troppe registrazioni da questa rete. Riprova più tardi.');
+        const app = appOf(b.app);
+        if (!app) return fail(env, req, 400, 'app', 'App non riconosciuta.');
         const username = normUser(b.username);
         if (!USER_RE.test(username)) return fail(env, req, 400, 'username', 'Nome utente: 3–24 caratteri, solo lettere, numeri, punto, trattino e underscore.');
         if (!goodPass(b.password)) return fail(env, req, 400, 'password', 'La password deve avere almeno 8 caratteri.');
-        if (env.INVITE_CODE && String(b.invite || '').trim() !== env.INVITE_CODE) { await hit(env, 'reg:' + ip, 3600e3); return fail(env, req, 403, 'invite', 'Codice di invito non valido.'); }
-        if (await env.DB.prepare('SELECT 1 AS x FROM users WHERE username = ?').bind(username).first()) return fail(env, req, 409, 'taken', 'Questo nome utente è già in uso.');
+        if (b.adult !== true) return fail(env, req, 400, 'adult', 'Devi dichiarare di essere maggiorenne.');
+        if (!env.INVITE_CODE) return fail(env, req, 503, 'closed', 'Registrazioni chiuse.');
+        if (String(b.invite || '').trim() !== env.INVITE_CODE) { await hit(env, 'reg:' + ip, 3600e3); return fail(env, req, 403, 'invite', 'Codice di invito non valido.'); }
+        if (await env.DB.prepare('SELECT 1 AS x FROM users WHERE username = ?').bind(dbName(app, username)).first()) return fail(env, req, 409, 'taken', 'Questo nome utente è già in uso.');
         const recovery = newRecoveryCode();
         const pass = await hashPassword(b.password);
         const rec = await sha256('rec:' + recovery.replace(/-/g, ''));
-        const r = await env.DB.prepare('INSERT INTO users (username, pass, recovery, tver, created, last_login) VALUES (?, ?, ?, 1, ?, ?)').bind(username, pass, rec, now(), now()).run();
+        const r = await env.DB.prepare('INSERT INTO users (username, pass, recovery, tver, created, last_login, app, adult_at) VALUES (?, ?, ?, 1, ?, ?, ?, ?)').bind(dbName(app, username), pass, rec, now(), now(), app, now()).run();
         await hit(env, 'reg:' + ip, 3600e3);
-        const user = { id: r.meta.last_row_id, username, tver: 1 };
+        const user = { id: r.meta.last_row_id, username, tver: 1, app, role: 'user' };
         return json(env, req, await authPayload(env, user, { recovery }), 201);
       }
 
       // ---------- accesso ----------
       if (path === '/auth/login' && req.method === 'POST') {
         const b = await body(req); if (!b) return fail(env, req, 400, 'bad_json', 'Richiesta non valida');
-        const username = normUser(b.username), kU = 'login:' + username, kI = 'loginip:' + ip;
+        const app = appOf(b.app);
+        if (!app) return fail(env, req, 400, 'app', 'App non riconosciuta.');
+        const username = dbName(app, normUser(b.username)), kU = 'login:' + username, kI = 'loginip:' + ip;
         if (await limited(env, kU, 8, 900e3) || await limited(env, kI, 40, 900e3)) return fail(env, req, 429, 'rate', 'Troppi tentativi. Riprova tra 15 minuti.');
-        const user = await env.DB.prepare('SELECT id, username, pass, tver FROM users WHERE username = ?').bind(username).first();
+        const user = await env.DB.prepare('SELECT id, username, pass, tver, app, role, disabled FROM users WHERE username = ?').bind(username).first();
         // anche se l'utente non esiste facciamo il calcolo, per non rivelarlo dai tempi
         const ok = user ? await checkPassword(String(b.password || ''), user.pass) : (await pbkdf2('x', new Uint8Array(16), PBKDF2_ITERS), false);
         if (!ok) { await hit(env, kU, 900e3); await hit(env, kI, 900e3); return fail(env, req, 401, 'credentials', 'Nome utente o password non corretti.'); }
+        if (user.disabled) return fail(env, req, 403, 'disabled', 'Account disattivato.');
         await clear(env, kU);
         await env.DB.prepare('UPDATE users SET last_login = ? WHERE id = ?').bind(now(), user.id).run();
         return json(env, req, await authPayload(env, user));
@@ -160,25 +174,52 @@ export default {
       // ---------- recupero password con il codice ----------
       if (path === '/auth/reset' && req.method === 'POST') {
         const b = await body(req); if (!b) return fail(env, req, 400, 'bad_json', 'Richiesta non valida');
-        const username = normUser(b.username), kU = 'reset:' + username;
+        const app = appOf(b.app);
+        if (!app) return fail(env, req, 400, 'app', 'App non riconosciuta.');
+        const username = dbName(app, normUser(b.username)), kU = 'reset:' + username;
         if (await limited(env, kU, 5, 3600e3)) return fail(env, req, 429, 'rate', 'Troppi tentativi. Riprova più tardi.');
         if (!goodPass(b.password)) return fail(env, req, 400, 'password', 'La nuova password deve avere almeno 8 caratteri.');
-        const user = await env.DB.prepare('SELECT id, username, recovery, tver FROM users WHERE username = ?').bind(username).first();
+        const user = await env.DB.prepare('SELECT id, username, recovery, tver, app, role, disabled FROM users WHERE username = ?').bind(username).first();
         const code = String(b.recovery || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
         const ok = user && same(enc.encode(await sha256('rec:' + code)), enc.encode(user.recovery));
         if (!ok) { await hit(env, kU, 3600e3); return fail(env, req, 401, 'recovery', 'Nome utente o codice di recupero non corretti.'); }
+        if (user.disabled) return fail(env, req, 403, 'disabled', 'Account disattivato.');
         const recovery = newRecoveryCode();
         const tver = user.tver + 1;
         await env.DB.prepare('UPDATE users SET pass = ?, recovery = ?, tver = ? WHERE id = ?').bind(await hashPassword(b.password), await sha256('rec:' + recovery.replace(/-/g, '')), tver, user.id).run();
         await clear(env, kU);
-        return json(env, req, await authPayload(env, { id: user.id, username: user.username, tver }, { recovery }));
+        return json(env, req, await authPayload(env, { ...user, tver }, { recovery }));
       }
 
       // ---------- da qui serve la sessione ----------
       const user = await readSession(env, req);
       if (!user) return fail(env, req, 401, 'session', 'Sessione scaduta: accedi di nuovo.');
 
-      if (path === '/me' && req.method === 'GET') return json(env, req, { user: { username: user.username }, aiToken: env.AI_TOKEN || null, token: await signSession(env, user) });
+      if (path === '/me' && req.method === 'GET') return json(env, req, { user: { username: shown(user.username), app: user.app, role: user.role }, aiToken: aiFor(env, user), token: await signSession(env, user) });
+
+      // usata dal worker AI per sapere chi chiama: niente dati, niente nuovo token
+      if (path === '/session' && req.method === 'GET') return json(env, req, { id: user.id, app: user.app, role: user.role });
+
+      if (path === '/account/export' && req.method === 'GET') {
+        const u = await env.DB.prepare('SELECT created, last_login, adult_at FROM users WHERE id = ?').bind(user.id).first();
+        const p = await env.DB.prepare('SELECT version, data, updated FROM progress WHERE user_id = ?').bind(user.id).first();
+        return json(env, req, { account: { username: shown(user.username), app: user.app, ...u }, progress: p ? { version: p.version, updated: p.updated, data: JSON.parse(p.data) } : null });
+      }
+
+      if (path.startsWith('/admin/')) {
+        if (user.role !== 'owner') return fail(env, req, 403, 'forbidden', 'Solo il proprietario.');
+        if (path === '/admin/users' && req.method === 'GET') {
+          const { results } = await env.DB.prepare('SELECT id, username, app, role, disabled, created, last_login FROM users ORDER BY id').all();
+          return json(env, req, { users: results.map((x) => ({ ...x, username: shown(x.username) })) });
+        }
+        if (path === '/admin/disable' && req.method === 'POST') {
+          const b = await body(req);
+          if (!b || !Number.isInteger(b.id) || typeof b.disabled !== 'boolean') return fail(env, req, 400, 'bad_body', 'Richiesta non valida');
+          // tver + 1: le sessioni già aperte smettono di valere. Il proprietario non si può disattivare.
+          const x = await env.DB.prepare("UPDATE users SET disabled = ?, tver = tver + 1 WHERE id = ? AND role <> 'owner'").bind(b.disabled ? 1 : 0, b.id).run();
+          return x.meta.changes ? json(env, req, { ok: true }) : fail(env, req, 404, 'not_found', 'Utente non trovato.');
+        }
+      }
 
       if (path === '/sync' && req.method === 'GET') {
         const p = await env.DB.prepare('SELECT version, data, updated FROM progress WHERE user_id = ?').bind(user.id).first();
@@ -216,7 +257,7 @@ export default {
         if (!goodPass(b.password)) return fail(env, req, 400, 'password', 'La nuova password deve avere almeno 8 caratteri.');
         const tver = user.tver + 1;
         await env.DB.prepare('UPDATE users SET pass = ?, tver = ? WHERE id = ?').bind(await hashPassword(b.password), tver, user.id).run();
-        return json(env, req, { ok: true, token: await signSession(env, { id: user.id, tver }) });
+        return json(env, req, { ok: true, token: await signSession(env, { ...user, tver }) });
       }
 
       if (path === '/account' && req.method === 'DELETE') {
