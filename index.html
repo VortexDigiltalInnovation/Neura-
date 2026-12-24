@@ -1841,7 +1841,9 @@ if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch((
     version:(typeof VLABEL!=="undefined"?VLABEL:null),
     snapshot:function(){
       var s=J("neura7",{});
-      return {lingua:s.lang||"it",livello:s.level||"A2",parole_salvate:(s.words||[]).length,errori_da_rinforzare:(s.errors||[]).length,turni_totali:s.turns||0,lezioni_completate:Object.keys(s.done||{}).length};
+      var extra={};
+        try{extra={carte_da_ripassare:dueWords().length+S.errors.filter(errDue).length,serie_giorni:streak(),ripassi_oggi:S.revToday&&S.revToday.d===today()?S.revToday.n:0};}catch(x){}
+        return {...extra,lingua:s.lang||"it",livello:s.level||"A2",parole_salvate:(s.words||[]).length,errori_da_rinforzare:(s.errors||[]).length,turni_totali:s.turns||0,lezioni_completate:Object.keys(s.done||{}).length};
     },
     actions:{
       start_roleplay:function(p){
