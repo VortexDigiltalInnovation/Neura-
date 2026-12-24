@@ -7,6 +7,7 @@ const uri = (f) => 'data:' + MIME[path.extname(f)] + ';base64,' + fs.readFileSyn
 const must = (html, from, to) => { if (!html.includes(from)) throw new Error('Non trovo nel sorgente: ' + from.slice(0, 60)); return html.replace(from, to); };
 
 let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+html = must(html, '<script src="./worker-config.js"></script>', '<script>' + fs.readFileSync(path.join(root, 'worker-config.js'), 'utf8') + '</script>');
 
 // 1. immagini: ogni ./assets/xxx diventa un data URI
 html = html.replace(/\.\/assets\/([\w-]+\.(?:png|jpg|webp))/g, (_, n) => uri('assets/' + n));

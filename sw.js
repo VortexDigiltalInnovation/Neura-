@@ -1,7 +1,8 @@
-const CACHE = 'neura-pages-23.8-guida-hub2';
+const CACHE = 'neura-pages-23.8-guida-hub3';
 const PRECACHE = [
   './',
   './index.html',
+  './worker-config.js',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
