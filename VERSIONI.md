@@ -1,4 +1,5 @@
 # NEURA · versioni
+- 23.10-guida: Nome e contatto nell’informativa privacy
 - 23.9-guida: Accesso con invito e maggiore età, informativa privacy, esportazione dei dati, IA con sessione personale per gli invitati
 - 23.8-guida: Foto delle scene Colloquio, Dal medico, Telefonata e Shopping con inquadratura più larga, coerente con le altre card
 - 23.7-guida: Foto per le scene Colloquio, Dal medico, Telefonata e Shopping (Colloquio non aveva ancora un’immagine)

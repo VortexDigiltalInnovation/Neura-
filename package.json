@@ -1,6 +1,6 @@
 {
   "name": "neura",
-  "version": "23.9.0",
+  "version": "23.10.0",
   "private": true,
   "scripts": {
     "start": "node server.js",
