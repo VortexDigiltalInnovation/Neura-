@@ -1,7 +1,7 @@
 // Server statico minimo per Render. Nessuna dipendenza e nessun segreto.
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
-const PUBLIC = /^\/(index\.html|worker-config\.js|lezioni\.js|sw\.js|manifest\.json|icons\/[\w.-]+\.png|assets\/[\w.-]+\.(png|jpg|webp))$/;
+const PUBLIC = /^\/(index\.html|worker-config\.js|lezioni\.js|scrittura\.js|sw\.js|manifest\.json|icons\/[\w.-]+\.png|assets\/[\w.-]+\.(png|jpg|webp))$/;
 const TEXT = new Set(['.html', '.js', '.json']);
 // Se cambi l'indirizzo del worker in index.html, aggiornalo anche qui e nel <meta> CSP.
 const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src https://*.workers.dev 'self' https://bitter-lab-755f.vortexdigitalinnovation.workers.dev https://neura-api.vortexdigitalinnovation.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'";

@@ -10,6 +10,8 @@ let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 html = must(html, '<script src="./worker-config.js"></script>', '<script>' + fs.readFileSync(path.join(root, 'worker-config.js'), 'utf8') + '</script>');
 html = must(html, '<script src="./lezioni.js"></script>', () => '<script>' + fs.readFileSync(path.join(root, 'lezioni.js'), 'utf8') + '</script>');
 
+html = must(html, '<script src="./scrittura.js"></script>', () => '<script>' + fs.readFileSync(path.join(root, 'scrittura.js'), 'utf8') + '</script>');
+
 // 1. immagini: ogni ./assets/xxx diventa un data URI
 html = html.replace(/\.\/assets\/([\w-]+\.(?:png|jpg|webp))/g, (_, n) => uri('assets/' + n));
 

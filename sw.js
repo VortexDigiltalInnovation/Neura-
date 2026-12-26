@@ -1,6 +1,7 @@
-const CACHE = 'neura-pages-23.28-guida';
+const CACHE = 'neura-pages-23.29-guida';
 const PRECACHE = [
   './lezioni.js',
+  './scrittura.js',
   './',
   './index.html',
   './worker-config.js',
