@@ -1,4 +1,7 @@
 # NEURA · versioni
+- 23.28 — domande d’esame nuove per tutti i livelli, da A0 a C1.
+- 23.27 — la lezione si chiude con 6 esercizi scritti su 8; «Secondo me è corretta»; dettato sugli esempi; domande d’esame nuove per A0-A2.
+- 23.26 — riepilogo chat: niente frasi doppie ed è chiaro che sono le forme corrette.
 - 23.25 — tolto dalle lezioni il vecchio avviso «Trappola», generico o fuori tema; rimossi 11 esempi monchi.
 - 23.24 — lezioni complete (spiegazione, dialogo, 8 esercizi scritti) per tutte le 145 lezioni, in lezioni.js; tutti i livelli da A0 a C1 (contenuti non rivisti da un insegnante).
 - 23.23-guida: Lezione campione con obiettivo, dialogo e 8 esercizi scritti
