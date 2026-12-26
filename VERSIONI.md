@@ -1,4 +1,5 @@
 # NEURA · versioni
+- 23.25 — tolto dalle lezioni il vecchio avviso «Trappola», generico o fuori tema; rimossi 11 esempi monchi.
 - 23.24 — lezioni complete (spiegazione, dialogo, 8 esercizi scritti) per tutte le 145 lezioni, in lezioni.js; tutti i livelli da A0 a C1 (contenuti non rivisti da un insegnante).
 - 23.23-guida: Lezione campione con obiettivo, dialogo e 8 esercizi scritti
 - 23.22-guida: Lezione campione completa (Past simple)
