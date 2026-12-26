@@ -1,4 +1,7 @@
 # NEURA · versioni
+- 23.24 — lezioni complete (spiegazione, dialogo, 8 esercizi scritti) per tutte le 145 lezioni, in lezioni.js; tutti i livelli da A0 a C1 (contenuti non rivisti da un insegnante).
+- 23.23-guida: Lezione campione con obiettivo, dialogo e 8 esercizi scritti
+- 23.22-guida: Lezione campione completa (Past simple)
 - 23.21-guida: Nell’orale il messaggio di errore distingue rete, permesso, microfono e silenzio
 - 23.20-guida: Modalità concentrata — finché il programma di oggi non è finito la Home mostra solo il percorso; si può uscire con un tocco
 - 23.19-guida: Lo scritto superato non scade finché l’orale non viene valutato
